@@ -1,0 +1,57 @@
+name: Build iOS App (NovaSurfIOS - unsigned IPA, no Mac needed)
+
+# Cara pakai:
+# 1. Buat repo GitHub (PUBLIC = macOS minutes gratis, PRIVATE = ada jatah gratis bulanan lalu bayar per menit)
+# 2. Upload semua isi folder novasurf-ios/ ini ke repo, branch main
+# 3. Buka tab Actions di GitHub -> pilih workflow ini -> Run workflow
+#    (atau otomatis jalan setiap push ke main)
+# 4. Tunggu ~5-10 menit, download artifact "NovaSurfIOS-unsigned-ipa"
+# 5. Sideload IPA itu ke iPhone pakai Sideloadly (Windows) / AltStore / SideStore
+#    dengan Apple ID gratis (sertifikat 7 hari, perpanjang tiap minggu)
+#
+# Kenapa unsigned? Karena signing butuh sertifikat Apple Developer ($99/thn)
+# yang disimpan sebagai GitHub Secrets. Untuk tes di HP sendiri, unsigned +
+# Sideloadly jauh lebih gampang dan Rp0.
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build iOS App (Unsigned)
+        run: |
+          mkdir -p build
+          xcodebuild clean build \
+            -project NovaSurfIOS.xcodeproj \
+            -scheme NovaSurfIOS \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH=$(find build/DerivedData/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "App found: $APP_PATH"
+          mkdir -p Payload
+          cp -r "$APP_PATH" Payload/
+          zip -r NovaSurfIOS-unsigned.ipa Payload
+          ls -lh NovaSurfIOS-unsigned.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaSurfIOS-unsigned-ipa
+          path: NovaSurfIOS-unsigned.ipa
+          if-no-files-found: error

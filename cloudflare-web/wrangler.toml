@@ -1,0 +1,7 @@
+# Cloudflare Pages — NovaSurf Web
+# Deploy 1: hubungkan repo GitHub ini ke Cloudflare Pages,
+#         Build output directory = cloudflare-web
+# Deploy 2: npx wrangler pages deploy cloudflare-web --project-name=novasurf-web
+name = "novasurf-web"
+compatibility_date = "2026-12-02"
+pages_build_output_dir = "."
