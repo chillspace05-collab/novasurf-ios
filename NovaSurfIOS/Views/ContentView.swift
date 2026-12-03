@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ContentView: View {
     @EnvironmentObject var store: ProfileStore
@@ -7,6 +8,8 @@ struct ContentView: View {
     @State private var editingProfile: MuseProfile?
     @State private var ipInfo: IPInfo?
     @State private var ipChecking = false
+    @State private var showPoolImporter = false
+    @State private var poolMessage: String?
 
     // Dashboard web kamu (Cloudflare Pages).
     // Ganti dengan subdomain kamu sendiri, contoh: https://surf.cps.web.id
@@ -38,9 +41,9 @@ struct ContentView: View {
                                 Text(profile.name).font(.headline)
                                 Text(profile.proxy.display)
                                     .font(.caption).foregroundStyle(.secondary)
-                                Text(profile.proxy.isComplete ? "Proxy terisi" : "Proxy belum lengkap")
+                                Text(profile.proxy.useExternalVPN ? "VPN luar — pastikan VPN aktif" : (profile.proxy.isComplete ? "Proxy terisi" : "Proxy belum lengkap"))
                                     .font(.caption2)
-                                    .foregroundStyle(profile.proxy.isComplete ? .green : .orange)
+                                    .foregroundStyle(profile.proxy.useExternalVPN ? .green : (profile.proxy.isComplete ? .green : .orange))
                             }
                             Spacer()
                             Image(systemName: "chevron.right").foregroundStyle(.secondary)
@@ -50,6 +53,20 @@ struct ContentView: View {
                         Button("Edit") { editingProfile = profile }
                         Button("Hapus", role: .destructive) { store.delete(profile) }
                     }
+                }
+            }
+            Section("Database Proxy (TXT)") {
+                Text("Import file .txt, 1 baris = 1 proxy — format host:port:username:password. Profil baru akan diisi otomatis berurutan dari database ini.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Text(store.proxyPool.isEmpty ? "Database proxy masih kosong." : "\(store.proxyPool.count) proxy di database.")
+                    .font(.caption)
+                Button("Import File .txt") { showPoolImporter = true }
+                if !store.proxyPool.isEmpty {
+                    Button("Buat Profil dari Semua Proxy") { bulkCreateFromPool() }
+                    Button("Hapus Database Proxy", role: .destructive) { store.clearPool() }
+                }
+                if let msg = poolMessage {
+                    Text(msg).font(.caption).foregroundStyle(.secondary)
                 }
             }
             Section {
@@ -73,6 +90,36 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showForm) { ProfileFormView() }
         .sheet(item: $editingProfile) { ProfileFormView(existing: $0) }
+        .fileImporter(isPresented: $showPoolImporter, allowedContentTypes: [.plainText]) { result in
+            switch result {
+            case .success(let url):
+                guard url.startAccessingSecurityScopedResource() else { return }
+                defer { url.stopAccessingSecurityScopedResource() }
+                if let text = try? String(contentsOf: url, encoding: .utf8) {
+                    let added = store.importPool(text: text)
+                    poolMessage = added > 0 ? "\(added) proxy ditambahkan ke database." : "Tidak ada proxy baru yang valid di file itu."
+                }
+            case .failure:
+                poolMessage = "Gagal membaca file."
+            }
+        }
+    }
+
+    func bulkCreateFromPool() {
+        let unused = store.proxyPool.filter { e in
+            !store.profiles.contains { $0.proxy.host == e.host && $0.proxy.port == e.port && $0.proxy.username == e.username }
+        }
+        guard !unused.isEmpty else { poolMessage = "Tidak ada proxy yang belum dipakai."; return }
+        var made = 0
+        for e in unused {
+            let n = store.profiles.filter { $0.proxy.country == .us }.count + 1
+            let proxy = ProxyConfig(country: .us, host: e.host, port: e.port, username: e.username, hasPassword: !e.password.isEmpty)
+            let profile = MuseProfile(name: "Muse US-\(n)", proxy: proxy)
+            store.add(profile)
+            if !e.password.isEmpty { Keychain.savePassword(e.password, for: profile.id) }
+            made += 1
+        }
+        poolMessage = "\(made) profil dibuat dari database proxy."
     }
 
     // MARK: - Browser per profil
