@@ -16,6 +16,7 @@
 		A1000007 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000007 /* ContentView.swift */; };
 		A1000008 /* BrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000008 /* BrowserView.swift */; };
 		A1000009 /* ProfileFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000009 /* ProfileFormView.swift */; };
+		A1000011 /* ProxyPool.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000012 /* ProxyPool.swift */; };
 		A1000010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000010 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -31,6 +32,7 @@
 		A2000009 /* ProfileFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileFormView.swift; sourceTree = "<group>"; };
 		A2000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A2000011 /* NovaSurfIOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NovaSurfIOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A2000012 /* ProxyPool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyPool.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -84,6 +86,7 @@
 			isa = PBXGroup;
 			children = (
 				A2000002 /* Profile.swift */,
+				A2000012 /* ProxyPool.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -187,6 +190,7 @@
 				A1000007 /* ContentView.swift in Sources */,
 				A1000008 /* BrowserView.swift in Sources */,
 				A1000009 /* ProfileFormView.swift in Sources */,
+				A1000011 /* ProxyPool.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
