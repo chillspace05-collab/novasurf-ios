@@ -36,9 +36,20 @@ struct ProxyConfig: Codable, Equatable {
     // Password TIDAK disimpan di sini — simpan di Keychain,
     // key: "proxy-password-<profileUUID>"
     var hasPassword: Bool = false
+    // Mode "Tanpa proxy, pakai VPN luar": profil tidak set proxy
+    // sama sekali, koneksi jalan lewat VPN yang sudah nyala di iPhone.
+    // Semua profil VPN keluar lewat IP yang sama — jangan pakai
+    // untuk 2 akun sekaligus. Default false = mode proxy biasa.
+    var useExternalVPN: Bool = false
 
-    var display: String { "\(country.flag) \(host):\(port)" }
-    var isComplete: Bool { !host.isEmpty && port > 0 && !username.isEmpty && hasPassword }
+    var display: String {
+        if useExternalVPN { return "\(country.flag) VPN luar" }
+        return "\(country.flag) \(host):\(port)"
+    }
+    var isComplete: Bool {
+        if useExternalVPN { return true }
+        return !host.isEmpty && port > 0 && !username.isEmpty && hasPassword
+    }
 }
 
 struct MuseProfile: Codable, Identifiable, Equatable {

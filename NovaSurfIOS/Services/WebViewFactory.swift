@@ -16,7 +16,11 @@ enum WebViewFactory {
         // 2. Proxy per profil (iOS 17+)
         if #available(iOS 17.0, *) {
             let p = profile.proxy
-            if !p.host.isEmpty && p.port > 0 {
+            if p.useExternalVPN {
+                // Mode VPN luar: jangan set proxy sama sekali, dan
+                // bersihkan proxy lama kalau profil ini dulu pakai proxy.
+                store.proxyConfigurations = []
+            } else if !p.host.isEmpty && p.port > 0 {
                 let endpoint = NWEndpoint.hostPort(
                     host: NWEndpoint.Host(p.host),
                     port: NWEndpoint.Port(rawValue: UInt16(clamping: p.port)) ?? 8080
@@ -26,6 +30,8 @@ enum WebViewFactory {
                     proxy.applyCredential(username: p.username, password: password)
                 }
                 store.proxyConfigurations = [proxy]
+            } else {
+                store.proxyConfigurations = []
             }
         }
 
