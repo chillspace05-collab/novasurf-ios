@@ -1,58 +1,575 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8">
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NovaSurf — Pilih Akun Muse</title>
-<style>body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;padding:18px 14px 48px}.wrap{max-width:560px;margin:0 auto}h1{font-size:24px;margin:4px 0}.sub{color:#94a3b8;font-size:14px;line-height:1.5}.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:14px;margin:12px 0}.acct{display:block;width:100%;text-align:left;background:#1e293b;border:2px solid #334155;border-radius:18px;padding:16px;margin:12px 0;color:#e2e8f0;cursor:pointer}.acct:active{border-color:#0ea5e9;background:#0c4a6e}.flag{font-size:32px}.name{font-size:18px;font-weight:800}.meta{font-size:13px;color:#94a3b8;margin-top:4px}.open{color:#4ade80;font-weight:700;margin-top:8px}input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;margin:6px 0}button{padding:11px 14px;border-radius:10px;border:0;font-weight:700;cursor:pointer}.primary{background:#0ea5e9;color:#fff;width:100%}.ghost{background:#334155;color:#fff}.green{background:#22c55e;color:#fff}.red{background:#7f1d1d;color:#fff}.row{display:flex;gap:8px}.row>*{flex:1}.warn{background:#451a03;border:1px solid #92400e;color:#fde68a;padding:12px;border-radius:12px;font-size:13px;line-height:1.5}.ip{font-size:13px;background:#020617;padding:10px;border-radius:10px;white-space:pre-wrap;word-break:break-all}.small{font-size:12px;color:#94a3b8;line-height:1.5}</style>
-</head><body><div class="wrap">
-<h1>👆 Pilih Akun Muse</h1>
-<p class="sub">Buka halaman ini, ketuk akun yang mau dipakai, langsung masuk ke Muse. Tambah akun sebanyak yang kamu mau — 1 akun = 1 proxy (atau VPN luar).</p>
-<div id="list"></div>
-<div class="card"><div class="row"><button class="green" onclick="showForm()">+ Tambah Akun Muse</button><button class="ghost" onclick="checkIP()">Cek IP</button></div><div id="ip" class="ip" style="margin-top:10px;display:none"></div><p class="small" id="count"></p></div>
-<div class="card" id="formCard" style="display:none"><h3 style="margin:0">Tambah Akun Baru</h3>
-<label class="small">Nama akun (otomatis, bisa diubah)</label><input id="name" placeholder="Muse US-1">
-<label class="small">Provider proxy — host &amp; port terisi otomatis</label>
-<select id="provider" onchange="autofill()"><option value="webshare">Webshare (tes free)</option><option value="iproyal">IPRoyal</option><option value="decodo">Decodo</option><option value="custom">Lainnya / Custom</option><option value="vpn">Tanpa proxy — VPN luar</option></select>
-<label class="small">Negara</label>
-<select id="country" onchange="autofill()"><option value="US">🇺🇸 Amerika Serikat (US)</option><option value="CA">🇨🇦 Kanada (CA)</option><option value="OTHER">🌍 Lainnya (tes free)</option></select>
-<div id="proxyFields"><label class="small">Proxy host (otomatis, bisa diubah)</label><input id="host" placeholder="p.webshare.io">
-<label class="small">Port (otomatis, bisa diubah)</label><input id="port" placeholder="20000" inputmode="numeric">
-<label class="small">Username proxy</label><input id="user" placeholder="Username dari provider">
-<label class="small">Password proxy</label><input id="pass" type="password" placeholder="Password dari provider"></div>
-<p class="small" id="vpnNote" style="display:none">Mode VPN luar: profil ini tidak pakai proxy sama sekali — koneksi jalan lewat VPN yang sudah nyala di HP. Pastikan VPN aktif sebelum ketuk akun ini. Semua akun mode VPN keluar lewat IP yang sama, jadi jangan pakai untuk 2 akun sekaligus.</p>
-<button class="primary" onclick="addProfile()">Simpan Akun</button>
-<p class="small">Host/port di atas cuma isian awal otomatis dari provider yang dipilih. Kalau di dashboard provider kamu angkanya beda, ubah saja di kolom ini. Nama akun juga otomatis: US-1, US-2, CA-1, dst.</p></div>
-<div class="card"><h3 style="margin:0 0 6px">📥 Database Proxy (TXT)</h3><p class="small">Import file .txt berisi banyak proxy, 1 baris = 1 proxy, format:<br><code>198.21.243.226:6361:kaaplktp:xvks1bho0usz</code><br>= host : port : username : password. Nanti saat buat profil, proxy diisi otomatis <b>berurutan</b> dari database ini — profil ke-1 pakai proxy #1, profil ke-2 pakai proxy #2, dst.</p><div class="row"><button class="ghost" onclick="document.getElementById('poolFile').click()">Import File .txt</button><button class="ghost" onclick="bulkCreate()">Buat Profil dari Semua Proxy</button></div><input type="file" id="poolFile" accept=".txt,text/plain" style="display:none" onchange="importPoolFile(event)"><textarea id="poolText" rows="3" placeholder="Atau tempel di sini, 1 proxy per baris:&#10;198.21.243.226:6361:kaaplktp:xvks1bho0usz&#10;198.21.243.227:6361:user2:pass2"></textarea><button class="primary" onclick="importPoolText()">Simpan ke Database Proxy</button><p class="small" id="poolCount"></p><div id="poolList"></div><button class="red" onclick="clearPool()">Hapus Semua Database Proxy</button></div>
-<div class="card"><h3 style="margin:0 0 6px">Export / Import</h3><div class="row"><button class="ghost" onclick="exportProfiles()">Export JSON</button><button class="ghost" onclick="document.getElementById('importFile').click()">Import JSON</button></div><input type="file" id="importFile" accept=".json" style="display:none" onchange="importProfiles(event)"><pre id="exportOut" class="ip" style="margin-top:10px;display:none"></pre></div>
-<div class="warn"><b>Penting, 1 menit baca:</b> di web Safari, semua tab berbagi 1 login muse.ai. Jadi kalau kamu ketuk akun US-1 lalu akun US-2 di tab Safari yang sama, Muse-nya tetap akun yang pertama. Supaya benar-benar pisah, buka tiap akun di <b>Safari Profile berbeda</b> (Settings → Safari → Profiles), atau pakai <b>aplikasi iOS NovaSurf</b> — di sana 1 ketuk = 1 akun, cookie-nya terpisah dan proxy-nya jalan per akun.</div>
+<title>NovaSurf Workspace — Dashboard Akun Muse</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0f172a;color:#e2e8f0;padding:18px 14px 48px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:24px;margin:4px 0}
+h2{font-size:17px;margin:0 0 8px}
+h3{font-size:15px;margin:0 0 6px}
+.sub{color:#94a3b8;font-size:14px;line-height:1.5}
+.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:14px;margin:12px 0}
+.counts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+@media(min-width:640px){.counts{grid-template-columns:repeat(4,1fr)}}
+.count{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px;text-align:center}
+.count b{display:block;font-size:22px;color:#fff}
+.count span{font-size:12px;color:#94a3b8}
+/* Tabs: grid 2 kolom di HP supaya keempat tab selalu kelihatan, pill row di desktop */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+@media(min-width:640px){.tabs{display:flex;flex-wrap:wrap;gap:8px}}
+.tab{padding:11px 10px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-weight:700;cursor:pointer;font-size:14px;text-align:center}
+.tab.active{background:#0ea5e9;border-color:#0ea5e9;color:#fff}
+.tabpane{display:none}
+.tabpane.active{display:block}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;margin:6px 0;font-family:inherit;font-size:14px}
+button{padding:11px 14px;border-radius:10px;border:0;font-weight:700;cursor:pointer;font-size:14px}
+.primary{background:#0ea5e9;color:#fff}
+.ghost{background:#334155;color:#fff}
+.green{background:#22c55e;color:#fff}
+.red{background:#7f1d1d;color:#fff}
+.amber{background:#92400e;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1;min-width:120px}
+.small{font-size:12px;color:#94a3b8;line-height:1.5}
+.warn{background:#451a03;border:1px solid #92400e;color:#fde68a;padding:12px;border-radius:12px;font-size:13px;line-height:1.5;margin:10px 0}
+.okmsg{background:#052e16;border:1px solid #166534;color:#bbf7d0;padding:12px;border-radius:12px;font-size:13px;line-height:1.5;margin:10px 0}
+.acct{border:1px solid #334155;border-radius:14px;padding:12px;margin:10px 0;background:#0f172a}
+.acct .name{font-size:17px;font-weight:800}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;margin-left:6px}
+.badge.role{background:#0c4a6e;color:#bae6fd}
+.badge.login-no{background:#451a03;color:#fde68a}
+.badge.login-yes{background:#052e16;color:#bbf7d0}
+.badge.used{background:#052e16;color:#bbf7d0}
+.badge.free{background:#1e293b;color:#94a3b8;border:1px solid #334155}
+.meta{font-size:13px;color:#94a3b8;margin-top:4px;line-height:1.6;word-break:break-all}
+.proxyline{font-size:13px;background:#020617;padding:10px;border-radius:10px;white-space:pre-wrap;word-break:break-all;margin:8px 0}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.btnrow button{padding:8px 10px;font-size:13px}
+.board{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:640px){.board{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:900px){.board{grid-template-columns:repeat(4,1fr)}}
+.col{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:10px;min-height:120px}
+.col h3{color:#bae6fd}
+.task{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;margin:8px 0}
+.task b{font-size:14px}
+.task .meta{font-size:12px}
+.poolrow{font-size:13px;background:#020617;padding:10px;border-radius:10px;white-space:pre-wrap;word-break:break-all;margin:6px 0;line-height:1.6}
+.noteitem{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;margin:8px 0}
+.log{font-size:12px;color:#94a3b8;line-height:1.7}
+.log div{border-bottom:1px solid #1e293b;padding:4px 0}
+.ip{font-size:13px;background:#020617;padding:10px;border-radius:10px;white-space:pre-wrap;word-break:break-all}
+select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>NovaSurf Workspace</h1>
+<p class="sub">Satu dashboard buat banyak akun Muse yang kerja bareng. Akun masuk satu-persatu, tiap akun dapat 1 proxy acak dari pool — terkunci buat dia saja, tidak pernah dobel.</p>
+
+<div class="counts">
+  <div class="count"><b id="cFree">0</b><span>Proxy bebas</span></div>
+  <div class="count"><b id="cUsed">0</b><span>Proxy terpakai</span></div>
+  <div class="count"><b id="cAccounts">0</b><span>Akun Muse</span></div>
+  <div class="count"><b id="cTasks">0</b><span>Tugas terbuka</span></div>
+</div>
+
+<div class="card">
+  <div class="row">
+    <button class="ghost" onclick="checkIP()">Cek IP</button>
+    <button class="ghost" onclick="exportJSON()">Export JSON</button>
+    <button class="ghost" onclick="document.getElementById('importFile').click()">Import JSON</button>
+  </div>
+  <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(event)">
+  <div id="ipOut" class="ip" style="margin-top:10px;display:none"></div>
+  <p class="small">Export / Import JSON berisi akun + pool proxy + tugas + catatan. Password proxy ikut tersimpan di file ini — simpan di tempat aman, jangan dibagikan.</p>
+</div>
+
+<div class="tabs" role="tablist">
+  <button class="tab active" data-tab="accounts" onclick="showTab('accounts')">Akun &amp; Peta Proxy</button>
+  <button class="tab" data-tab="pool" onclick="showTab('pool')">Pool Proxy</button>
+  <button class="tab" data-tab="tasks" onclick="showTab('tasks')">Tugas</button>
+  <button class="tab" data-tab="notes" onclick="showTab('notes')">Catatan</button>
+</div>
+
+<!-- ============ AKUN ============ -->
+<section id="pane-accounts" class="tabpane active">
+  <div class="card">
+    <h2>Tambah Akun Muse — satu per satu</h2>
+    <p class="small">Tiap akun yang ditambah langsung mengambil <b>1 proxy acak</b> dari pool yang belum terpakai. Proxy itu terkunci buat akun tersebut sampai dilepas atau akun dihapus.</p>
+    <div id="poolWarn" class="warn" style="display:none"><b>Pool proxy kosong</b> — import proxy dulu di tab Pool Proxy sebelum tambah akun. Akun baru tidak dibuat kalau tidak ada proxy bebas.</div>
+    <label class="small">Nama / label akun</label>
+    <input id="accName" placeholder="contoh: Akun-1">
+    <label class="small">Email akun (opsional, cuma pengingat)</label>
+    <input id="accEmail" placeholder="contoh: nama@gmail.com" inputmode="email">
+    <label class="small">Peran di workspace</label>
+    <select id="accRole">
+      <option value="Leader">Leader</option>
+      <option value="Riset">Riset</option>
+      <option value="Visual">Visual</option>
+      <option value="Voice">Voice</option>
+      <option value="QC">QC</option>
+      <option value="Umum" selected>Umum</option>
+    </select>
+    <button class="primary" onclick="addAccount()" style="width:100%">+ Tambah Akun (ambil proxy acak)</button>
+  </div>
+  <div id="accountList"></div>
+</section>
+
+<!-- ============ POOL ============ -->
+<section id="pane-pool" class="tabpane">
+  <div class="card">
+    <h2>Pool Proxy (TXT)</h2>
+    <p class="small">Import file .txt, 1 proxy per baris. Format yang diterima:<br>
+    <code>host:port:user:pass</code><br>
+    <code>user:pass@host:port</code><br>
+    <code>host:port</code><br>
+    Baris duplikat dan baris tidak valid dilewati.</p>
+    <div class="row">
+      <button class="ghost" onclick="document.getElementById('poolFile').click()">Import File .txt</button>
+      <button class="ghost" onclick="importPoolText()">Simpan dari Tempelan</button>
+    </div>
+    <input type="file" id="poolFile" accept=".txt,text/plain" style="display:none" onchange="importPoolFile(event)">
+    <textarea id="poolText" rows="4" placeholder="Tempel di sini, 1 proxy per baris:&#10;198.21.243.226:6361:user1:pass1&#10;198.21.243.227:6361:user2:pass2"></textarea>
+    <div id="poolReport"></div>
+    <p class="small" id="poolCount"></p>
+    <div class="row">
+      <button class="amber" onclick="clearUnusedProxies()">Hapus yang Belum Terpakai</button>
+      <button class="red" onclick="clearPool()">Hapus Semua Pool</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Daftar Pool</h2>
+    <div id="poolList"></div>
+  </div>
+</section>
+
+<!-- ============ TUGAS ============ -->
+<section id="pane-tasks" class="tabpane">
+  <div class="card">
+    <h2>Buat Tugas Baru</h2>
+    <label class="small">Judul tugas</label>
+    <input id="taskTitle" placeholder="contoh: Riset 5 ide reel Timun Mas">
+    <label class="small">Detail tugas</label>
+    <textarea id="taskDetail" rows="3" placeholder="Detail / brief singkat..."></textarea>
+    <div class="row">
+      <div>
+        <label class="small">Ditugaskan ke</label>
+        <select id="taskAssignee"></select>
+      </div>
+      <div>
+        <label class="small">Prioritas</label>
+        <select id="taskPriority">
+          <option value="Biasa" selected>Biasa</option>
+          <option value="Penting">Penting</option>
+          <option value="Mendesak">Mendesak</option>
+        </select>
+      </div>
+    </div>
+    <button class="primary" onclick="addTask()" style="width:100%">+ Buat Tugas</button>
+  </div>
+  <div class="board" id="taskBoard"></div>
+</section>
+
+<!-- ============ CATATAN ============ -->
+<section id="pane-notes" class="tabpane">
+  <div class="card">
+    <h2>Catatan Bersama</h2>
+    <label class="small">Catatan</label>
+    <textarea id="noteText" rows="3" placeholder="Tulis catatan buat semua akun..."></textarea>
+    <label class="small">Penulis (opsional)</label>
+    <select id="noteAuthor"></select>
+    <button class="primary" onclick="addNote()" style="width:100%">+ Tambah Catatan</button>
+  </div>
+  <div id="noteList"></div>
+</section>
+
+<div class="card">
+  <h2>Log Aktivitas</h2>
+  <div class="log" id="activityLog"></div>
+</div>
+
+<div class="warn"><b>Penting, jujur soal batasnya:</b> dashboard ini hanya penghubung tugas, hasil, dan catatan. Tiap akun Muse tetap dibuka di <b>profil / browser terpisah</b> dengan proxy-nya masing-masing, lalu login di sana. Dashboard ini <b>tidak menyimpan password akun Muse</b> dan tidak bisa login otomatis. Proxy per-profil hanya benar-benar jalan di <b>aplikasi iOS NovaSurf</b> — di browser web biasa, semua tab berbagi 1 login dan proxy tidak bisa dipisah per tab. Kalau kamu buka akun kedua di tab yang sama, Muse-nya tetap akun pertama.</div>
+
 </div>
 <script>
-const KEY='novasurf_profiles';
-const POOL_KEY='novasurf_proxy_pool';
-const PRESETS={webshare:{host:'p.webshare.io',port:'20000'},iproyal:{host:'geo.iproyal.com',port:'12321'},decodo:{host:'gate.decodo.com',port:'10001'},custom:{host:'',port:''}};
-function getPool(){try{return JSON.parse(localStorage.getItem(POOL_KEY)||'[]')}catch(e){return[]}}
-function savePool(l){localStorage.setItem(POOL_KEY,JSON.stringify(l))}
-function parseProxyLine(line){line=(line||'').trim().replace(/^https?:\/\//,'');if(!line||line.startsWith('#'))return null;let m=line.match(/^([^:@]+):([^@]+)@([^:]+):(\d+)$/);if(m)return{host:m[3],port:m[4],user:m[1],pass:m[2]};const p=line.split(':');if(p.length>=4)return{host:p[0],port:p[1],user:p[2],pass:p.slice(3).join(':')};if(p.length===2)return{host:p[0],port:p[1],user:'',pass:''};return null}
-function parsePoolText(text){return text.split(/\r?\n/).map(parseProxyLine).filter(Boolean)}
-function poolUsed(entry){return get().some(p=>p.host===entry.host&&String(p.port)===String(entry.port)&&p.user===entry.user)}
-function nextPoolEntry(){return getPool().find(e=>!poolUsed(e))||null}
-function nextPoolIndex(){const pool=getPool();return pool.findIndex(e=>!poolUsed(e))}
-function importPoolText(){const add=parsePoolText(document.getElementById('poolText').value);if(!add.length)return alert('Tidak ada proxy valid. Format per baris: host:port:username:password');const pool=getPool();let n=0;add.forEach(e=>{if(!pool.some(x=>x.host===e.host&&x.port===e.port&&x.user===e.user)){pool.push(e);n++}});savePool(pool);document.getElementById('poolText').value='';renderPool();alert(n+' proxy ditambahkan ke database. Total: '+pool.length)}
-function importPoolFile(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{document.getElementById('poolText').value=r.result;importPoolText()};r.readAsText(f);e.target.value=''}
-function clearPool(){if(!confirm('Hapus semua database proxy? Profil yang sudah dibuat tidak ikut terhapus.'))return;savePool([]);renderPool()}
-function renderPool(){const pool=getPool();const used=pool.filter(poolUsed).length;document.getElementById('poolCount').textContent=pool.length?pool.length+' proxy di database — '+used+' sudah dipakai, '+(pool.length-used)+' belum dipakai. Profil baru akan pakai proxy berikutnya secara berurutan.':'Database proxy masih kosong. Import file .txt di atas.';document.getElementById('poolList').innerHTML=pool.map((e,i)=>'<div class="ip" style="margin:6px 0">#'+(i+1)+' '+e.host+':'+e.port+' • '+e.user+' • •••••• • '+(poolUsed(e)?'✅ Dipakai':'⬜ Belum dipakai')+'</div>').join('')}
-function bulkCreate(){const pool=getPool().filter(e=>!poolUsed(e));if(!pool.length)return alert('Tidak ada proxy yang belum dipakai di database.');const c=document.getElementById('country').value;const l=get();pool.forEach(e=>{const n=l.filter(p=>p.country===c).length+1;l.push({name:'Muse '+c+'-'+n,country:c,host:e.host,port:e.port,user:e.user,pass:e.pass,provider:'custom',vpn:false})});save(l);render();renderPool();alert(pool.length+' profil dibuat dari database proxy.')}
-function get(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
-function save(l){localStorage.setItem(KEY,JSON.stringify(l))}
-function flag(c){return c==='US'?'🇺🇸':c==='CA'?'🇨🇦':'🌍'}
-function autoName(){const l=get();const c=document.getElementById('country').value;const n=l.filter(p=>p.country===c).length+1;return 'Muse '+c+'-'+n}
-function autofill(){const v=document.getElementById('provider').value==='vpn';document.getElementById('proxyFields').style.display=v?'none':'block';document.getElementById('vpnNote').style.display=v?'block':'none';if(v){document.getElementById('host').value='';document.getElementById('port').value=''}else{const p=PRESETS[document.getElementById('provider').value]||PRESETS.custom;document.getElementById('host').value=p.host;document.getElementById('port').value=p.port}if(!document.getElementById('name').value)document.getElementById('name').value=autoName()}
-function showForm(){document.getElementById('formCard').style.display='block';document.getElementById('name').value=autoName();autofill();const idx=nextPoolIndex();if(idx>=0){const e=getPool()[idx];document.getElementById('provider').value='custom';document.getElementById('host').value=e.host;document.getElementById('port').value=e.port;document.getElementById('user').value=e.user;document.getElementById('pass').value=e.pass;document.getElementById('vpnNote').style.display='none';document.getElementById('proxyFields').style.display='block';alert('Proxy #'+(idx+1)+' dari database terisi otomatis: '+e.host+':'+e.port)}document.getElementById('formCard').scrollIntoView({behavior:'smooth'})}
-function render(){const l=get();document.getElementById('count').textContent=l.length?l.length+' akun tersimpan — ketuk salah satu untuk masuk.':'Belum ada akun. Ketuk "+ Tambah Akun Muse" di atas.';document.getElementById('list').innerHTML=l.map((p,i)=>'<button class="acct" onclick="openMuse('+i+')"><div class="row" style="align-items:center"><span class="flag">'+flag(p.country)+'</span><span style="flex:1"><span class="name">'+p.name+'</span><div class="meta">'+p.country+' • '+(p.vpn?'VPN luar':(p.host||'-')+':'+(p.port||'-')+' • '+(p.user||'tanpa username'))+'</div><div class="open">Masuk ke Muse →</div></span></div></button><div class="row"><button class="ghost" onclick="editProfile('+i+')">Edit</button><button class="red" onclick="delProfile('+i+')">Hapus</button></div>').join('')||'<div class="card">Belum ada akun Muse. Tambah akun pertama kamu di bawah.</div>';renderPool()}
-function openMuse(i){const l=get();const p=l[i];if(!p)return;window.open('https://muse.ai','_blank')}
-function addProfile(){const v=document.getElementById('provider').value==='vpn';const p={name:document.getElementById('name').value||autoName(),country:document.getElementById('country').value,host:v?'':document.getElementById('host').value,port:v?'':document.getElementById('port').value,user:v?'':document.getElementById('user').value,pass:v?'':document.getElementById('pass').value,provider:document.getElementById('provider').value,vpn:v};if(!v&&!p.host)return alert('Isi host proxy dulu (sudah terisi otomatis, tinggal cek)');const l=get();l.push(p);save(l);document.getElementById('formCard').style.display='none';render()}
-function delProfile(i){if(!confirm('Hapus akun ini?'))return;const l=get();l.splice(i,1);save(l);render()}
-function editProfile(i){const l=get();const p=l[i];showForm();document.getElementById('name').value=p.name;document.getElementById('country').value=p.country;document.getElementById('provider').value=p.vpn?'vpn':(p.provider||'custom');autofill();document.getElementById('host').value=p.host||'';document.getElementById('port').value=p.port||'';document.getElementById('user').value=p.user||'';document.getElementById('pass').value=p.pass||'';l.splice(i,1);save(l);render()}
-async function checkIP(){const el=document.getElementById('ip');el.style.display='block';el.textContent='Mengecek...';try{const r=await fetch('/api/ip');el.textContent=await r.text()}catch(e){try{const r2=await fetch('https://ipinfo.io/json');el.textContent=await r2.text()}catch(e2){el.textContent='Gagal cek IP'}}}
-function exportProfiles(){const l=get();const out={profiles:l.map(p=>({name:p.name,country:p.country,museURL:'https://muse.ai',proxy:{host:p.host,port:Number(p.port)||0,username:p.user,useExternalVPN:!!p.vpn}}))};const el=document.getElementById('exportOut');el.style.display='block';el.textContent=JSON.stringify(out,null,2);const b=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='profiles-contoh.json';a.click()}
-function importProfiles(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);const arr=d.profiles||d;save(arr.map(p=>({name:p.name,country:p.country,host:p.proxy?.host||'',port:p.proxy?.port||'',user:p.proxy?.username||'',pass:'',provider:p.proxy?.useExternalVPN?'vpn':(p.provider||'custom'),vpn:!!p.proxy?.useExternalVPN})));render()}catch(err){alert('File JSON tidak valid')}};r.readAsText(f)}
-render();autofill();
-</script></body></html>
+var K_POOL='nsw_pool', K_ACC='nsw_accounts', K_TASK='nsw_tasks', K_NOTE='nsw_notes', K_ACT='nsw_activity';
+var STATUSES=['Antrian','Dikerjakan','Review QC','Selesai'];
+var ROLES=['Leader','Riset','Visual','Voice','QC','Umum'];
+var revealed={}; // id proxy -> true, hanya di memori, tidak disimpan
+
+function load(k){try{var v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function uid(){return Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function getPool(){return load(K_POOL)}
+function getAccounts(){return load(K_ACC)}
+function getTasks(){return load(K_TASK)}
+function getNotes(){return load(K_NOTE)}
+function getActivity(){return load(K_ACT)}
+function logActivity(text){var a=getActivity();a.unshift({id:uid(),text:text,at:new Date().toISOString()});save(K_ACT,a.slice(0,100))}
+
+/* ---------- Proxy parsing ---------- */
+function parseProxyLine(line){
+  line=(line||'').trim().replace(/^https?:\/\//,'');
+  if(!line||line.charAt(0)==='#')return null;
+  var m=line.match(/^([^:@\s]+):([^@\s]+)@([^:\s]+):(\d{1,5})$/);
+  if(m)return{host:m[3],port:m[4],user:m[1],pass:m[2]};
+  var p=line.split(':');
+  if(p.length>=4&&p[0]&&/^\d{1,5}$/.test(p[1]))return{host:p[0],port:p[1],user:p[2],pass:p.slice(3).join(':')};
+  if(p.length===2&&p[0]&&/^\d{1,5}$/.test(p[1]))return{host:p[0],port:p[1],user:'',pass:''};
+  return null;
+}
+function proxyKey(e){return (e.host||'').toLowerCase()+':'+e.port+':'+(e.user||'')}
+function proxyEndpoint(e){return e.host+':'+e.port}
+function proxyFull(e){return e.host+':'+e.port+(e.user?':'+e.user:'')+(e.pass?':'+e.pass:'')}
+function proxyMasked(e){return e.host+':'+e.port+(e.user?' • '+e.user:'')+' • ••••••••'}
+function unusedProxies(){var used={};getAccounts().forEach(function(a){if(a.proxyId)used[a.proxyId]=true});return getPool().filter(function(e){return !used[e.id]})}
+function accountForProxy(pid){var a=null;getAccounts().forEach(function(x){if(x.proxyId===pid)a=x});return a}
+
+/* ---------- Pool import ---------- */
+function importPoolLines(text){
+  var lines=String(text||'').split(/\r?\n/);
+  var pool=getPool(), added=0, dup=0, invalid=0;
+  lines.forEach(function(line){
+    if(!line.trim())return;
+    var e=parseProxyLine(line);
+    if(!e){invalid++;return}
+    if(pool.some(function(x){return proxyKey(x)===proxyKey(e)})){dup++;return}
+    e.id=uid();pool.push(e);added++;
+  });
+  save(K_POOL,pool);
+  var msg=added+' proxy ditambahkan.';
+  if(dup)msg+=' '+dup+' duplikat dilewati.';
+  if(invalid)msg+=' '+invalid+' baris tidak valid dilewati.';
+  var el=document.getElementById('poolReport');
+  el.innerHTML='<div class="'+(added?'okmsg':'warn')+'">'+esc(msg)+'</div>';
+  if(added)logActivity('Import proxy: '+added+' proxy baru masuk pool (status bebas).'+(dup?' '+dup+' duplikat dilewati.':'')+(invalid?' '+invalid+' tidak valid.':''));
+  renderAll();
+}
+function importPoolText(){var t=document.getElementById('poolText').value;if(!t.trim()){alert('Tempel dulu daftar proxy-nya.');return}importPoolLines(t);document.getElementById('poolText').value=''}
+function importPoolFile(ev){var f=ev.target.files&&ev.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){importPoolLines(r.result)};r.readAsText(f);ev.target.value=''}
+function clearUnusedProxies(){
+  var pool=getPool(), used={};
+  getAccounts().forEach(function(a){if(a.proxyId)used[a.proxyId]=true});
+  var before=pool.length;
+  pool=pool.filter(function(e){return used[e.id]});
+  save(K_POOL,pool);
+  logActivity('Pool dibersihkan: '+(before-pool.length)+' proxy yang belum terpakai dihapus.');
+  renderAll();
+}
+function clearPool(){
+  if(!confirm('Hapus SEMUA pool proxy? Akun yang sudah terpasang proxy tidak ikut terhapus, tapi proxy-nya ikut hilang dari pool.'))return;
+  save(K_POOL,[]);
+  logActivity('Pool proxy dihapus semua.');
+  renderAll();
+}
+function deleteProxy(id){
+  var acc=accountForProxy(id);
+  if(acc){alert('Proxy ini sedang dipakai akun "'+acc.label+'". Lepas dulu dari akunnya.');return}
+  if(!confirm('Hapus proxy ini dari pool?'))return;
+  save(K_POOL,getPool().filter(function(e){return e.id!==id}));
+  renderAll();
+}
+
+/* ---------- Accounts ---------- */
+function drawRandomProxy(){
+  var free=unusedProxies();
+  if(!free.length)return null;
+  return free[Math.floor(Math.random()*free.length)];
+}
+function addAccount(){
+  var name=document.getElementById('accName').value.trim();
+  var email=document.getElementById('accEmail').value.trim();
+  var role=document.getElementById('accRole').value;
+  var warn=document.getElementById('poolWarn');
+  if(!name){alert('Isi dulu nama / label akun.');return}
+  var proxy=drawRandomProxy();
+  if(!proxy){
+    warn.style.display='block';
+    warn.innerHTML='<b>Pool proxy kosong</b> — import proxy dulu di tab Pool Proxy sebelum tambah akun. Akun baru tidak dibuat kalau tidak ada proxy bebas.';
+    warn.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  warn.style.display='none';
+  var acc={id:uid(),label:name,email:email,role:role,status:'Belum Login',proxyId:proxy.id,createdAt:new Date().toISOString()};
+  var accs=getAccounts();accs.push(acc);save(K_ACC,accs);
+  logActivity('Akun "'+name+'" ('+role+') ditambahkan dan mendapat proxy acak '+proxyEndpoint(proxy)+'.');
+  document.getElementById('accName').value='';document.getElementById('accEmail').value='';
+  renderAll();
+}
+function setLoginStatus(id,status){
+  var accs=getAccounts(), a=null;
+  accs.forEach(function(x){if(x.id===id){x.status=status;a=x}});
+  if(a){save(K_ACC,accs);renderAll()}
+}
+function swapProxy(id){
+  var accs=getAccounts(), acc=null;
+  accs.forEach(function(x){if(x.id===id)acc=x});
+  if(!acc||!acc.proxyId)return;
+  var free=unusedProxies();
+  if(!free.length){alert('Tidak ada proxy bebas untuk diganti. Import proxy dulu.');return}
+  var oldP=null;
+  getPool().forEach(function(e){if(e.id===acc.proxyId)oldP=e});
+  var next=free[Math.floor(Math.random()*free.length)];
+  acc.proxyId=next.id;save(K_ACC,accs);
+  logActivity('Akun "'+acc.label+'" ganti proxy acak: '+proxyEndpoint(next)+' (proxy lama '+(oldP?proxyEndpoint(oldP):'-')+' kembali ke pool).');
+  renderAll();
+}
+function releaseProxy(id){
+  var accs=getAccounts(), acc=null;
+  accs.forEach(function(x){if(x.id===id)acc=x});
+  if(!acc||!acc.proxyId)return;
+  var oldP=null;
+  getPool().forEach(function(e){if(e.id===acc.proxyId)oldP=e});
+  acc.proxyId=null;save(K_ACC,accs);
+  logActivity('Proxy akun "'+acc.label+'" dilepas'+(oldP?' ('+proxyEndpoint(oldP)+' kembali ke pool)':'')+'.');
+  renderAll();
+}
+function assignRandomProxy(id){
+  var accs=getAccounts(), acc=null;
+  accs.forEach(function(x){if(x.id===id)acc=x});
+  if(!acc||acc.proxyId)return;
+  var proxy=drawRandomProxy();
+  if(!proxy){alert('Pool proxy kosong — import proxy dulu.');return}
+  acc.proxyId=proxy.id;save(K_ACC,accs);
+  logActivity('Akun "'+acc.label+'" mendapat proxy acak '+proxyEndpoint(proxy)+'.');
+  renderAll();
+}
+function deleteAccount(id){
+  var accs=getAccounts(), acc=null;
+  accs.forEach(function(x){if(x.id===id)acc=x});
+  if(!acc)return;
+  if(!confirm('Hapus akun "'+acc.label+'"? Proxy-nya kembali ke pool.'))return;
+  save(K_ACC,accs.filter(function(x){return x.id!==id}));
+  logActivity('Akun "'+acc.label+'" dihapus; proxy-nya kembali ke pool.');
+  renderAll();
+}
+function toggleReveal(pid){
+  revealed[pid]=!revealed[pid];
+  renderAccounts();
+}
+function copyProxy(pid){
+  var e=null;
+  getPool().forEach(function(x){if(x.id===pid)e=x});
+  if(!e)return;
+  var text=proxyFull(e);
+  function done(){alert('Proxy disalin:\n'+text)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done()})}else{fallbackCopy(text);done()}
+}
+function fallbackCopy(text){
+  var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy')}catch(err){}
+  document.body.removeChild(ta);
+}
+
+/* ---------- Tasks ---------- */
+function addTask(){
+  var title=document.getElementById('taskTitle').value.trim();
+  var detail=document.getElementById('taskDetail').value.trim();
+  var assignee=document.getElementById('taskAssignee').value||'';
+  var prio=document.getElementById('taskPriority').value;
+  if(!title){alert('Isi dulu judul tugas.');return}
+  var tasks=getTasks();
+  tasks.push({id:uid(),title:title,detail:detail,assignee:assignee,priority:prio,status:'Antrian',result:'',createdAt:new Date().toISOString()});
+  save(K_TASK,tasks);
+  logActivity('Tugas dibuat: "'+title+'" ('+prio+') → Antrian.');
+  document.getElementById('taskTitle').value='';document.getElementById('taskDetail').value='';
+  renderAll();
+}
+function moveTask(id,status){
+  var tasks=getTasks(), t=null;
+  tasks.forEach(function(x){if(x.id===id){x.status=status;t=x}});
+  if(t){save(K_TASK,tasks);logActivity('Tugas "'+t.title+'" pindah ke '+status+'.');renderAll()}
+}
+function saveTaskResult(id){
+  var tasks=getTasks(), t=null;
+  tasks.forEach(function(x){if(x.id===id)t=x});
+  if(!t)return;
+  var el=document.getElementById('res-'+id);
+  t.result=el?el.value:'';save(K_TASK,tasks);
+  logActivity('Hasil / serah-terima tugas "'+t.title+'" diperbarui.');
+  renderAll();
+}
+function deleteTask(id){
+  var tasks=getTasks(), t=null;
+  tasks.forEach(function(x){if(x.id===id)t=x});
+  if(!t||!confirm('Hapus tugas "'+t.title+'"?'))return;
+  save(K_TASK,tasks.filter(function(x){return x.id!==id}));
+  renderAll();
+}
+
+/* ---------- Notes ---------- */
+function addNote(){
+  var text=document.getElementById('noteText').value.trim();
+  var author=document.getElementById('noteAuthor').value||'';
+  if(!text){alert('Isi dulu catatannya.');return}
+  var notes=getNotes();
+  notes.unshift({id:uid(),text:text,author:author,createdAt:new Date().toISOString()});
+  save(K_NOTE,notes);
+  document.getElementById('noteText').value='';
+  renderAll();
+}
+function deleteNote(id){
+  if(!confirm('Hapus catatan ini?'))return;
+  save(K_NOTE,getNotes().filter(function(x){return x.id!==id}));
+  renderAll();
+}
+
+/* ---------- Export / Import JSON ---------- */
+function exportJSON(){
+  var data={pool:getPool(),accounts:getAccounts(),tasks:getTasks(),notes:getNotes(),activity:getActivity(),exportedAt:new Date().toISOString()};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='novasurf-workspace.json';a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+}
+function importJSON(ev){
+  var f=ev.target.files&&ev.target.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var d=JSON.parse(r.result);
+      if(d.pool)save(K_POOL,Array.isArray(d.pool)?d.pool:[]);
+      if(d.accounts)save(K_ACC,Array.isArray(d.accounts)?d.accounts:[]);
+      if(d.tasks)save(K_TASK,Array.isArray(d.tasks)?d.tasks:[]);
+      if(d.notes)save(K_NOTE,Array.isArray(d.notes)?d.notes:[]);
+      if(d.activity)save(K_ACT,Array.isArray(d.activity)?d.activity:[]);
+      logActivity('Data workspace di-import dari JSON.');
+      renderAll();
+      alert('Import JSON berhasil.');
+    }catch(err){alert('File JSON tidak valid.')}
+  };
+  r.readAsText(f);ev.target.value='';
+}
+
+/* ---------- Cek IP ---------- */
+async function checkIP(){
+  var el=document.getElementById('ipOut');
+  el.style.display='block';el.textContent='Mengecek IP...';
+  try{
+    var res=await fetch('/api/ip');
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    el.textContent=await res.text();
+  }catch(e){
+    el.textContent='Tidak bisa cek IP dari halaman ini (endpoint /api/ip tidak terjangkau).\n\nCatatan: IP yang tampil di sini pun adalah IP kamu ke Cloudflare, BUKAN IP proxy per-profil. Untuk memastikan proxy per akun, cek IP dari dalam profil akun itu di aplikasi iOS NovaSurf.';
+  }
+}
+
+/* ---------- Tabs ---------- */
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===name)});
+  document.querySelectorAll('.tabpane').forEach(function(p){p.classList.toggle('active',p.id==='pane-'+name)});
+}
+
+/* ---------- Render ---------- */
+function renderCounts(){
+  var pool=getPool(), accs=getAccounts(), tasks=getTasks();
+  var used=accs.filter(function(a){return a.proxyId}).length;
+  document.getElementById('cFree').textContent=pool.length-used;
+  document.getElementById('cUsed').textContent=used;
+  document.getElementById('cAccounts').textContent=accs.length;
+  document.getElementById('cTasks').textContent=tasks.filter(function(t){return t.status!=='Selesai'}).length;
+}
+function renderAccounts(){
+  var accs=getAccounts(), pool=getPool();
+  var byId={};pool.forEach(function(e){byId[e.id]=e});
+  var wrap=document.getElementById('accountList');
+  if(!accs.length){wrap.innerHTML='<div class="card">Belum ada akun Muse. Import proxy dulu di tab Pool Proxy, lalu tambah akun pertama di sini.</div>';return}
+  wrap.innerHTML=accs.map(function(a){
+    var p=a.proxyId?byId[a.proxyId]:null;
+    var proxyHtml='';
+    if(p){
+      var shown=revealed[p.id]?esc(proxyFull(p)):esc(proxyMasked(p));
+      proxyHtml='<div class="proxyline">'+shown+'</div><div class="btnrow">'
+        +'<button class="ghost" onclick="toggleReveal(\''+p.id+'\')">'+(revealed[p.id]?'Sembunyikan':'Lihat Proxy Penuh')+'</button>'
+        +'<button class="ghost" onclick="copyProxy(\''+p.id+'\')">Salin Proxy</button>'
+        +'<button class="amber" onclick="swapProxy(\''+a.id+'\')">Ganti Acak</button>'
+        +'<button class="ghost" onclick="releaseProxy(\''+a.id+'\')">Lepas Proxy</button></div>';
+    }else{
+      proxyHtml='<div class="proxyline">Belum ada proxy terpasang.</div><div class="btnrow"><button class="primary" onclick="assignRandomProxy(\''+a.id+'\')">Ambil Proxy Acak</button></div>';
+    }
+    return '<div class="acct"><div><span class="name">'+esc(a.label)+'</span>'
+      +'<span class="badge role">'+esc(a.role)+'</span>'
+      +'<span class="badge '+(a.status==='Sudah Login'?'login-yes':'login-no')+'">'+esc(a.status)+'</span></div>'
+      +'<div class="meta">'+(a.email?'Email: '+esc(a.email)+'<br>':'')+'Status login: '
+      +'<select class="inline" onchange="setLoginStatus(\''+a.id+'\',this.value)">'
+      +'<option '+(a.status==='Belum Login'?'selected':'')+'>Belum Login</option>'
+      +'<option '+(a.status==='Sudah Login'?'selected':'')+'>Sudah Login</option></select></div>'
+      +proxyHtml
+      +'<div class="btnrow"><button class="ghost" onclick="window.open(\'https://muse.ai\',\'_blank\')">Buka Muse →</button>'
+      +'<button class="red" onclick="deleteAccount(\''+a.id+'\')">Hapus Akun</button></div></div>';
+  }).join('');
+}
+function renderPool(){
+  var pool=getPool();
+  var used=pool.filter(function(e){return accountForProxy(e.id)}).length;
+  document.getElementById('poolCount').textContent=pool.length
+    ? pool.length+' proxy di pool — '+used+' terpakai, '+(pool.length-used)+' bebas.'
+    : 'Pool proxy masih kosong. Import file .txt di atas.';
+  var wrap=document.getElementById('poolList');
+  if(!pool.length){wrap.innerHTML='<p class="small">Belum ada proxy. Import dulu supaya akun bisa dapat proxy acak.</p>';return}
+  wrap.innerHTML=pool.map(function(e,i){
+    var acc=accountForProxy(e.id);
+    return '<div class="poolrow">#'+(i+1)+' '+esc(proxyMasked(e))
+      +' • '+(acc?'<span class="badge used">Dipakai: '+esc(acc.label)+'</span>':'<span class="badge free">Belum dipakai</span>')
+      +(acc?'':' <button class="ghost" style="padding:4px 8px;font-size:12px;float:right" onclick="deleteProxy(\''+e.id+'\')">Hapus</button>')
+      +'</div>';
+  }).join('');
+}
+function renderTasks(){
+  var tasks=getTasks(), accs=getAccounts();
+  var nameById={};accs.forEach(function(a){nameById[a.id]=a.label});
+  var board=document.getElementById('taskBoard');
+  board.innerHTML=STATUSES.map(function(st){
+    var list=tasks.filter(function(t){return t.status===st});
+    var cards=list.map(function(t){
+      return '<div class="task"><b>'+esc(t.title)+'</b>'
+        +'<div class="meta">Prioritas: '+esc(t.priority)+' • Ke: '+esc(t.assignee?nameById[t.assignee]||'(akun dihapus)':'—')+'</div>'
+        +(t.detail?'<div class="meta">'+esc(t.detail)+'</div>':'')
+        +'<label class="small">Status</label><select onchange="moveTask(\''+t.id+'\',this.value)">'
+        +STATUSES.map(function(s){return '<option '+(s===t.status?'selected':'')+'>'+s+'</option>'}).join('')
+        +'</select>'
+        +'<label class="small">Hasil / serah-terima</label><textarea id="res-'+t.id+'" rows="2" placeholder="Tulis hasil kerja / link / catatan serah-terima...">'+esc(t.result||'')+'</textarea>'
+        +'<div class="btnrow"><button class="green" onclick="saveTaskResult(\''+t.id+'\')">Simpan Hasil</button>'
+        +'<button class="red" onclick="deleteTask(\''+t.id+'\')">Hapus</button></div></div>';
+    }).join('')||'<p class="small">Tidak ada tugas.</p>';
+    return '<div class="col"><h3>'+st+' ('+list.length+')</h3>'+cards+'</div>';
+  }).join('');
+  var sel=document.getElementById('taskAssignee');
+  var cur=sel.value;
+  sel.innerHTML='<option value="">— Tanpa penugasan —</option>'+accs.map(function(a){return '<option value="'+a.id+'">'+esc(a.label)+' ('+esc(a.role)+')</option>'}).join('');
+  if(cur)sel.value=cur;
+}
+function renderNotes(){
+  var notes=getNotes(), accs=getAccounts();
+  var nameById={};accs.forEach(function(a){nameById[a.id]=a.label});
+  var sel=document.getElementById('noteAuthor');
+  var cur=sel.value;
+  sel.innerHTML='<option value="">— Tanpa penulis —</option>'+accs.map(function(a){return '<option value="'+a.id+'">'+esc(a.label)+'</option>'}).join('');
+  if(cur)sel.value=cur;
+  var wrap=document.getElementById('noteList');
+  if(!notes.length){wrap.innerHTML='<div class="card">Belum ada catatan.</div>';return}
+  wrap.innerHTML=notes.map(function(n){
+    return '<div class="noteitem"><div>'+esc(n.text)+'</div>'
+      +'<div class="meta">'+(n.author?'Oleh: '+esc(nameById[n.author]||'—')+' • ':'')+esc(new Date(n.createdAt).toLocaleString('id-ID'))+'</div>'
+      +'<div class="btnrow"><button class="red" onclick="deleteNote(\''+n.id+'\')">Hapus</button></div></div>';
+  }).join('');
+}
+function renderActivity(){
+  var a=getActivity();
+  var wrap=document.getElementById('activityLog');
+  if(!a.length){wrap.innerHTML='<p class="small">Belum ada aktivitas. Import proxy atau tambah akun untuk mulai.</p>';return}
+  wrap.innerHTML=a.map(function(x){
+    return '<div>'+esc(new Date(x.at).toLocaleString('id-ID'))+' — '+esc(x.text)+'</div>';
+  }).join('');
+}
+function renderAll(){
+  renderCounts();renderAccounts();renderPool();renderTasks();renderNotes();renderActivity();
+}
+renderAll();
+</script>
+</body>
+</html>
