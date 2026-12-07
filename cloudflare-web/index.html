@@ -5,70 +5,125 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NovaSurf Workspace — Dashboard Akun Muse</title>
 <style>
+:root{
+  --ink:#0d0d0c;
+  --panel:#131312;
+  --panel2:#0a0a09;
+  --paper:#e9e4d8;
+  --muted:#9c968a;
+  --faint:#6f6a60;
+  --line:#262622;
+  --line2:#1d1d1b;
+  --accent:#b9904f;
+  --accent-ink:#181204;
+  --ok:#84a58c;
+  --warn:#c99a55;
+  --bad:#c08372;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0f172a;color:#e2e8f0;padding:18px 14px 48px}
-.wrap{max-width:860px;margin:0 auto}
-h1{font-size:24px;margin:4px 0}
-h2{font-size:17px;margin:0 0 8px}
-h3{font-size:15px;margin:0 0 6px}
-.sub{color:#94a3b8;font-size:14px;line-height:1.5}
-.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:14px;margin:12px 0}
-.counts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--ink);color:var(--paper);padding:24px 16px 64px;line-height:1.5}
+.wrap{max-width:880px;margin:0 auto}
+.kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 8px;font-weight:650}
+h1{font-size:27px;line-height:1.15;margin:0 0 8px;font-weight:650;letter-spacing:-.01em}
+h2{font-size:17px;margin:0 0 6px;font-weight:650}
+h3{font-size:15px;margin:0 0 6px;font-weight:650}
+.sub{color:var(--muted);font-size:14px;line-height:1.6;max-width:62ch;margin:0}
+.rule{border:0;border-top:1px solid var(--line);margin:20px 0}
+.section{border-top:1px solid var(--line);padding-top:18px;margin-top:26px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 16px}
+.lbl{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:12px 0 0;font-weight:600}
+.small{font-size:12.5px;color:var(--muted);line-height:1.6}
+.small code{font-family:var(--mono);font-size:12px;color:var(--paper)}
+/* Hitungan atas: strip dengan pemisah hairline, angka monospace */
+.counts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 18px}
 @media(min-width:640px){.counts{grid-template-columns:repeat(4,1fr)}}
-.count{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px;text-align:center}
-.count b{display:block;font-size:22px;color:#fff}
-.count span{font-size:12px;color:#94a3b8}
-/* Tabs: grid 2 kolom di HP supaya keempat tab selalu kelihatan, pill row di desktop */
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-@media(min-width:640px){.tabs{display:flex;flex-wrap:wrap;gap:8px}}
-.tab{padding:11px 10px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-weight:700;cursor:pointer;font-size:14px;text-align:center}
-.tab.active{background:#0ea5e9;border-color:#0ea5e9;color:#fff}
+.count{padding:14px 16px}
+.count+.count{border-left:1px solid var(--line2)}
+@media(max-width:639px){.count:nth-child(odd){border-left:0}.count:nth-child(n+3){border-top:1px solid var(--line2)}}
+.count b{display:block;font-family:var(--mono);font-size:26px;font-weight:600;line-height:1.1}
+.count span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+/* Tab: grid 2 kolom di HP (tab terakhir membentang), baris pill di desktop */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 22px}
+.tab{padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:600;cursor:pointer;font-size:13px;text-align:center}
+.tab.active{color:var(--accent);border-color:var(--accent)}
+.tab:last-child{grid-column:span 2}
+@media(min-width:640px){.tabs{display:flex;flex-wrap:wrap;gap:8px}.tab:last-child{grid-column:auto}}
 .tabpane{display:none}
 .tabpane.active{display:block}
-input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;margin:6px 0;font-family:inherit;font-size:14px}
-button{padding:11px 14px;border-radius:10px;border:0;font-weight:700;cursor:pointer;font-size:14px}
-.primary{background:#0ea5e9;color:#fff}
-.ghost{background:#334155;color:#fff}
-.green{background:#22c55e;color:#fff}
-.red{background:#7f1d1d;color:#fff}
-.amber{background:#92400e;color:#fff}
+input,select,textarea{width:100%;padding:10px 11px;border-radius:3px;border:1px solid #2c2c28;background:var(--ink);color:var(--paper);margin:6px 0;font-family:inherit;font-size:14px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+button{padding:10px 14px;border-radius:3px;border:1px solid transparent;font-weight:650;cursor:pointer;font-size:13.5px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ghost{background:transparent;color:var(--paper);border-color:#33332e}
+.green{background:transparent;color:var(--ok);border-color:#33473a}
+.amber{background:transparent;color:var(--warn);border-color:#4a3a22}
+.red{background:transparent;color:var(--bad);border-color:#4a2e28}
+.textbtn{background:none;border:0;color:var(--faint);font-size:12px;padding:0;cursor:pointer;text-decoration:underline;font-weight:500}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>*{flex:1;min-width:120px}
-.small{font-size:12px;color:#94a3b8;line-height:1.5}
-.warn{background:#451a03;border:1px solid #92400e;color:#fde68a;padding:12px;border-radius:12px;font-size:13px;line-height:1.5;margin:10px 0}
-.okmsg{background:#052e16;border:1px solid #166534;color:#bbf7d0;padding:12px;border-radius:12px;font-size:13px;line-height:1.5;margin:10px 0}
-.acct{border:1px solid #334155;border-radius:14px;padding:12px;margin:10px 0;background:#0f172a}
-.acct .name{font-size:17px;font-weight:800}
-.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;margin-left:6px}
-.badge.role{background:#0c4a6e;color:#bae6fd}
-.badge.login-no{background:#451a03;color:#fde68a}
-.badge.login-yes{background:#052e16;color:#bbf7d0}
-.badge.used{background:#052e16;color:#bbf7d0}
-.badge.free{background:#1e293b;color:#94a3b8;border:1px solid #334155}
-.meta{font-size:13px;color:#94a3b8;margin-top:4px;line-height:1.6;word-break:break-all}
-.proxyline{font-size:13px;background:#020617;padding:10px;border-radius:10px;white-space:pre-wrap;word-break:break-all;margin:8px 0}
+.warn{border:1px solid var(--line);border-left:2px solid var(--warn);background:transparent;color:var(--paper);padding:10px 12px;border-radius:3px;font-size:13px;line-height:1.6;margin:10px 0}
+.okmsg{border:1px solid var(--line);border-left:2px solid var(--ok);background:transparent;color:var(--paper);padding:10px 12px;border-radius:3px;font-size:13px;line-height:1.6;margin:10px 0}
+.note{border-left:2px solid var(--accent);background:var(--panel);padding:12px 14px;border-radius:0 4px 4px 0;font-size:13px;line-height:1.65;color:var(--paper)}
+.empty{border-top:1px solid var(--line);padding:14px 0;color:var(--muted);font-size:13.5px;line-height:1.6}
+/* Akun: baris dengan pemisah hairline, bukan kartu seragam */
+.acct{border-top:1px solid var(--line);padding:16px 0}
+.acct:first-child{border-top:0}
+.acct .name{font-size:16px;font-weight:650}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-left:10px}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.status.role{color:var(--accent)}
+.status.no{color:var(--warn)}
+.status.yes{color:var(--ok)}
+.status.used{color:var(--ok)}
+.status.free{color:var(--muted)}
+.meta{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.65;word-break:break-all}
+.proxyline{font-family:var(--mono);font-size:12.5px;background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:10px;margin:10px 0;white-space:pre-wrap;word-break:break-all;line-height:1.6}
 .btnrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.btnrow button{padding:8px 10px;font-size:13px}
-.board{display:grid;grid-template-columns:1fr;gap:10px}
+.btnrow button{padding:8px 10px;font-size:12.5px}
+/* Pool: daftar mono dengan pemisah hairline */
+.poolrow{font-family:var(--mono);font-size:12.5px;padding:10px 0;border-top:1px solid var(--line2);line-height:1.7;word-break:break-all}
+.poolrow:first-child{border-top:0}
+/* Tugas: kolom dengan label small-caps */
+.board{display:grid;grid-template-columns:1fr;gap:18px}
 @media(min-width:640px){.board{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:900px){.board{grid-template-columns:repeat(4,1fr)}}
-.col{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:10px;min-height:120px}
-.col h3{color:#bae6fd}
-.task{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;margin:8px 0}
+@media(min-width:1000px){.board{grid-template-columns:repeat(4,1fr)}}
+.col{border-top:1px solid var(--line);padding-top:10px;min-height:110px}
+.col h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.task{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px;margin:10px 0}
 .task b{font-size:14px}
 .task .meta{font-size:12px}
-.poolrow{font-size:13px;background:#020617;padding:10px;border-radius:10px;white-space:pre-wrap;word-break:break-all;margin:6px 0;line-height:1.6}
-.noteitem{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;margin:8px 0}
-.log{font-size:12px;color:#94a3b8;line-height:1.7}
-.log div{border-bottom:1px solid #1e293b;padding:4px 0}
-.ip{font-size:13px;background:#020617;padding:10px;border-radius:10px;white-space:pre-wrap;word-break:break-all}
+/* Catatan: baris hairline */
+.noteitem{border-top:1px solid var(--line);padding:12px 0;font-size:14px;line-height:1.6}
+.noteitem:first-child{border-top:0}
+/* Chat */
+.chatlist{border:1px solid var(--line);border-radius:4px;background:var(--panel2);max-height:420px;overflow-y:auto}
+.msg{padding:12px 14px;border-bottom:1px solid var(--line2)}
+.msg:last-child{border-bottom:0}
+.msg-head{display:flex;gap:8px;align-items:baseline;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.msg-head .who{color:var(--paper);font-weight:650;letter-spacing:.05em}
+.msg-head time{font-family:var(--mono);font-size:11px;letter-spacing:0;text-transform:none;color:var(--faint);margin-left:auto;flex:none}
+.msg-text{margin-top:5px;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.msg-del{margin-top:7px}
+.chat-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.chat-form select{width:auto;min-width:150px;flex:0 0 auto;margin:0}
+.chat-form input{flex:1;min-width:200px;margin:0}
+.chat-form button{flex:0 0 auto}
+/* Log */
+.log{font-size:12.5px;color:var(--muted);line-height:1.7}
+.log div{border-bottom:1px solid var(--line2);padding:5px 0}
+.log div:last-child{border-bottom:0}
+.ip{font-family:var(--mono);font-size:12.5px;background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:10px;white-space:pre-wrap;word-break:break-all}
 select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>NovaSurf Workspace</h1>
-<p class="sub">Satu dashboard buat banyak akun Muse yang kerja bareng. Akun masuk satu-persatu, tiap akun dapat 1 proxy acak dari pool — terkunci buat dia saja, tidak pernah dobel.</p>
+<p class="kicker">NovaSurf — Workspace</p>
+<h1>Dashboard Akun Muse</h1>
+<p class="sub">Satu wadah buat banyak akun Muse yang kerja bareng. Akun masuk satu-persatu, tiap akun dapat 1 proxy acak dari pool — terkunci buat dia saja, tidak pernah dobel.</p>
+
+<hr class="rule">
 
 <div class="counts">
   <div class="count"><b id="cFree">0</b><span>Proxy bebas</span></div>
@@ -77,35 +132,35 @@ select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
   <div class="count"><b id="cTasks">0</b><span>Tugas terbuka</span></div>
 </div>
 
-<div class="card">
-  <div class="row">
-    <button class="ghost" onclick="checkIP()">Cek IP</button>
-    <button class="ghost" onclick="exportJSON()">Export JSON</button>
-    <button class="ghost" onclick="document.getElementById('importFile').click()">Import JSON</button>
-  </div>
-  <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(event)">
-  <div id="ipOut" class="ip" style="margin-top:10px;display:none"></div>
-  <p class="small">Export / Import JSON berisi akun + pool proxy + tugas + catatan. Password proxy ikut tersimpan di file ini — simpan di tempat aman, jangan dibagikan.</p>
+<div class="row">
+  <button class="ghost" onclick="checkIP()">Cek IP</button>
+  <button class="ghost" onclick="exportJSON()">Export JSON</button>
+  <button class="ghost" onclick="document.getElementById('importFile').click()">Import JSON</button>
 </div>
+<input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(event)">
+<div id="ipOut" class="ip" style="margin-top:10px;display:none"></div>
+<p class="small">Export / Import JSON berisi akun + pool proxy + tugas + catatan + chat. Password proxy ikut tersimpan di file ini — simpan di tempat aman, jangan dibagikan.</p>
 
 <div class="tabs" role="tablist">
   <button class="tab active" data-tab="accounts" onclick="showTab('accounts')">Akun &amp; Peta Proxy</button>
   <button class="tab" data-tab="pool" onclick="showTab('pool')">Pool Proxy</button>
   <button class="tab" data-tab="tasks" onclick="showTab('tasks')">Tugas</button>
+  <button class="tab" data-tab="chat" onclick="showTab('chat')">Chat</button>
   <button class="tab" data-tab="notes" onclick="showTab('notes')">Catatan</button>
 </div>
 
 <!-- ============ AKUN ============ -->
 <section id="pane-accounts" class="tabpane active">
-  <div class="card">
+  <div class="panel">
+    <p class="kicker">Akun</p>
     <h2>Tambah Akun Muse — satu per satu</h2>
     <p class="small">Tiap akun yang ditambah langsung mengambil <b>1 proxy acak</b> dari pool yang belum terpakai. Proxy itu terkunci buat akun tersebut sampai dilepas atau akun dihapus.</p>
     <div id="poolWarn" class="warn" style="display:none"><b>Pool proxy kosong</b> — import proxy dulu di tab Pool Proxy sebelum tambah akun. Akun baru tidak dibuat kalau tidak ada proxy bebas.</div>
-    <label class="small">Nama / label akun</label>
+    <label class="lbl">Nama / label akun</label>
     <input id="accName" placeholder="contoh: Akun-1">
-    <label class="small">Email akun (opsional, cuma pengingat)</label>
+    <label class="lbl">Email akun (opsional, cuma pengingat)</label>
     <input id="accEmail" placeholder="contoh: nama@gmail.com" inputmode="email">
-    <label class="small">Peran di workspace</label>
+    <label class="lbl">Peran di workspace</label>
     <select id="accRole">
       <option value="Leader">Leader</option>
       <option value="Riset">Riset</option>
@@ -121,7 +176,8 @@ select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
 
 <!-- ============ POOL ============ -->
 <section id="pane-pool" class="tabpane">
-  <div class="card">
+  <div class="panel">
+    <p class="kicker">Pool</p>
     <h2>Pool Proxy (TXT)</h2>
     <p class="small">Import file .txt, 1 proxy per baris. Format yang diterima:<br>
     <code>host:port:user:pass</code><br>
@@ -141,27 +197,29 @@ select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
       <button class="red" onclick="clearPool()">Hapus Semua Pool</button>
     </div>
   </div>
-  <div class="card">
-    <h2>Daftar Pool</h2>
+  <div class="panel">
+    <p class="kicker">Daftar</p>
+    <h2>Isi Pool</h2>
     <div id="poolList"></div>
   </div>
 </section>
 
 <!-- ============ TUGAS ============ -->
 <section id="pane-tasks" class="tabpane">
-  <div class="card">
+  <div class="panel">
+    <p class="kicker">Tugas</p>
     <h2>Buat Tugas Baru</h2>
-    <label class="small">Judul tugas</label>
+    <label class="lbl">Judul tugas</label>
     <input id="taskTitle" placeholder="contoh: Riset 5 ide reel Timun Mas">
-    <label class="small">Detail tugas</label>
+    <label class="lbl">Detail tugas</label>
     <textarea id="taskDetail" rows="3" placeholder="Detail / brief singkat..."></textarea>
     <div class="row">
       <div>
-        <label class="small">Ditugaskan ke</label>
+        <label class="lbl">Ditugaskan ke</label>
         <select id="taskAssignee"></select>
       </div>
       <div>
-        <label class="small">Prioritas</label>
+        <label class="lbl">Prioritas</label>
         <select id="taskPriority">
           <option value="Biasa" selected>Biasa</option>
           <option value="Penting">Penting</option>
@@ -174,29 +232,46 @@ select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
   <div class="board" id="taskBoard"></div>
 </section>
 
+<!-- ============ CHAT ============ -->
+<section id="pane-chat" class="tabpane">
+  <div class="panel">
+    <p class="kicker">Ruang tim</p>
+    <h2>Chat Workspace</h2>
+    <p class="small">Obrolan antar akun di workspace ini. Pilih siapa yang mengirim, tulis pesan, kirim. Pesan tersimpan di browser ini saja (localStorage) dan tidak tersinkron ke perangkat lain — chat bersama yang tersimpan di server ada di artefak Muse Workspace.</p>
+    <div class="chatlist" id="chatList"></div>
+    <div class="chat-form">
+      <select id="chatAuthor" aria-label="Pengirim pesan"></select>
+      <input id="chatText" placeholder="Tulis pesan..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="primary" onclick="sendChat()">Kirim</button>
+    </div>
+  </div>
+</section>
+
 <!-- ============ CATATAN ============ -->
 <section id="pane-notes" class="tabpane">
-  <div class="card">
+  <div class="panel">
+    <p class="kicker">Catatan</p>
     <h2>Catatan Bersama</h2>
-    <label class="small">Catatan</label>
+    <label class="lbl">Catatan</label>
     <textarea id="noteText" rows="3" placeholder="Tulis catatan buat semua akun..."></textarea>
-    <label class="small">Penulis (opsional)</label>
+    <label class="lbl">Penulis (opsional)</label>
     <select id="noteAuthor"></select>
     <button class="primary" onclick="addNote()" style="width:100%">+ Tambah Catatan</button>
   </div>
   <div id="noteList"></div>
 </section>
 
-<div class="card">
+<section class="section">
+  <p class="kicker">Jejak</p>
   <h2>Log Aktivitas</h2>
   <div class="log" id="activityLog"></div>
-</div>
+</section>
 
-<div class="warn"><b>Penting, jujur soal batasnya:</b> dashboard ini hanya penghubung tugas, hasil, dan catatan. Tiap akun Muse tetap dibuka di <b>profil / browser terpisah</b> dengan proxy-nya masing-masing, lalu login di sana. Dashboard ini <b>tidak menyimpan password akun Muse</b> dan tidak bisa login otomatis. Proxy per-profil hanya benar-benar jalan di <b>aplikasi iOS NovaSurf</b> — di browser web biasa, semua tab berbagi 1 login dan proxy tidak bisa dipisah per tab. Kalau kamu buka akun kedua di tab yang sama, Muse-nya tetap akun pertama.</div>
+<div class="note" style="margin-top:22px"><b>Penting, jujur soal batasnya:</b> dashboard ini hanya penghubung tugas, hasil, dan catatan. Tiap akun Muse tetap dibuka di <b>profil / browser terpisah</b> dengan proxy-nya masing-masing, lalu login di sana. Dashboard ini <b>tidak menyimpan password akun Muse</b> dan tidak bisa login otomatis. Proxy per-profil hanya benar-benar jalan di <b>aplikasi iOS NovaSurf</b> — di browser web biasa, semua tab berbagi 1 login dan proxy tidak bisa dipisah per tab. Kalau kamu buka akun kedua di tab yang sama, Muse-nya tetap akun pertama.</div>
 
 </div>
 <script>
-var K_POOL='nsw_pool', K_ACC='nsw_accounts', K_TASK='nsw_tasks', K_NOTE='nsw_notes', K_ACT='nsw_activity';
+var K_POOL='nsw_pool', K_ACC='nsw_accounts', K_TASK='nsw_tasks', K_NOTE='nsw_notes', K_ACT='nsw_activity', K_CHAT='nsw_chat';
 var STATUSES=['Antrian','Dikerjakan','Review QC','Selesai'];
 var ROLES=['Leader','Riset','Visual','Voice','QC','Umum'];
 var revealed={}; // id proxy -> true, hanya di memori, tidak disimpan
@@ -210,6 +285,7 @@ function getAccounts(){return load(K_ACC)}
 function getTasks(){return load(K_TASK)}
 function getNotes(){return load(K_NOTE)}
 function getActivity(){return load(K_ACT)}
+function getChat(){return load(K_CHAT)}
 function logActivity(text){var a=getActivity();a.unshift({id:uid(),text:text,at:new Date().toISOString()});save(K_ACT,a.slice(0,100))}
 
 /* ---------- Proxy parsing ---------- */
@@ -402,6 +478,48 @@ function deleteTask(id){
   renderAll();
 }
 
+/* ---------- Chat ---------- */
+function scrollChatToBottom(){
+  var el=document.getElementById('chatList');
+  if(el)el.scrollTop=el.scrollHeight;
+}
+function sendChat(){
+  var input=document.getElementById('chatText');
+  var text=input.value.trim();
+  if(!text){alert('Tulis dulu pesannya.');return}
+  var authorId=document.getElementById('chatAuthor').value||'';
+  var authorName='Umum', authorRole='';
+  getAccounts().forEach(function(a){if(a.id===authorId){authorName=a.label;authorRole=a.role}});
+  var msgs=getChat();
+  msgs.push({id:uid(),text:text,author:authorId,authorName:authorName,authorRole:authorRole,createdAt:new Date().toISOString()});
+  save(K_CHAT,msgs);
+  logActivity('Pesan chat baru dari '+authorName+(authorRole?' ('+authorRole+')':'')+'.');
+  input.value='';
+  renderAll();
+  scrollChatToBottom();
+}
+function deleteChat(id){
+  if(!confirm('Hapus pesan ini?'))return;
+  save(K_CHAT,getChat().filter(function(m){return m.id!==id}));
+  renderAll();
+}
+function renderChat(){
+  var msgs=getChat(), accs=getAccounts();
+  var sel=document.getElementById('chatAuthor');
+  var cur=sel.value;
+  sel.innerHTML='<option value="">Umum</option>'+accs.map(function(a){return '<option value="'+a.id+'">'+esc(a.label)+' ('+esc(a.role)+')</option>'}).join('');
+  if(cur)sel.value=cur;
+  var wrap=document.getElementById('chatList');
+  if(!msgs.length){wrap.innerHTML='<div class="empty">Belum ada pesan. Mulai obrolan tim di sini — pesan pertama akan muncul paling atas, pesan terbaru di bawah.</div>';return}
+  wrap.innerHTML=msgs.map(function(m){
+    var role=m.authorRole?' • '+esc(m.authorRole):'';
+    var when=esc(new Date(m.createdAt).toLocaleString('id-ID'));
+    return '<div class="msg"><div class="msg-head"><span class="who">'+esc(m.authorName||'Umum')+'</span><span>'+role+'</span><time>'+when+'</time></div>'
+      +'<div class="msg-text">'+esc(m.text)+'</div>'
+      +'<div class="msg-del"><button class="textbtn" onclick="deleteChat(\''+m.id+'\')">Hapus pesan</button></div></div>';
+  }).join('');
+}
+
 /* ---------- Notes ---------- */
 function addNote(){
   var text=document.getElementById('noteText').value.trim();
@@ -421,7 +539,7 @@ function deleteNote(id){
 
 /* ---------- Export / Import JSON ---------- */
 function exportJSON(){
-  var data={pool:getPool(),accounts:getAccounts(),tasks:getTasks(),notes:getNotes(),activity:getActivity(),exportedAt:new Date().toISOString()};
+  var data={pool:getPool(),accounts:getAccounts(),tasks:getTasks(),notes:getNotes(),chat:getChat(),activity:getActivity(),exportedAt:new Date().toISOString()};
   var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='novasurf-workspace.json';a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
@@ -436,6 +554,7 @@ function importJSON(ev){
       if(d.accounts)save(K_ACC,Array.isArray(d.accounts)?d.accounts:[]);
       if(d.tasks)save(K_TASK,Array.isArray(d.tasks)?d.tasks:[]);
       if(d.notes)save(K_NOTE,Array.isArray(d.notes)?d.notes:[]);
+      if(d.chat)save(K_CHAT,Array.isArray(d.chat)?d.chat:[]);
       if(d.activity)save(K_ACT,Array.isArray(d.activity)?d.activity:[]);
       logActivity('Data workspace di-import dari JSON.');
       renderAll();
@@ -462,6 +581,7 @@ async function checkIP(){
 function showTab(name){
   document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===name)});
   document.querySelectorAll('.tabpane').forEach(function(p){p.classList.toggle('active',p.id==='pane-'+name)});
+  if(name==='chat')setTimeout(scrollChatToBottom,0);
 }
 
 /* ---------- Render ---------- */
@@ -477,7 +597,7 @@ function renderAccounts(){
   var accs=getAccounts(), pool=getPool();
   var byId={};pool.forEach(function(e){byId[e.id]=e});
   var wrap=document.getElementById('accountList');
-  if(!accs.length){wrap.innerHTML='<div class="card">Belum ada akun Muse. Import proxy dulu di tab Pool Proxy, lalu tambah akun pertama di sini.</div>';return}
+  if(!accs.length){wrap.innerHTML='<div class="empty">Belum ada akun Muse. Import proxy dulu di tab Pool Proxy, lalu tambah akun pertama di sini.</div>';return}
   wrap.innerHTML=accs.map(function(a){
     var p=a.proxyId?byId[a.proxyId]:null;
     var proxyHtml='';
@@ -492,14 +612,14 @@ function renderAccounts(){
       proxyHtml='<div class="proxyline">Belum ada proxy terpasang.</div><div class="btnrow"><button class="primary" onclick="assignRandomProxy(\''+a.id+'\')">Ambil Proxy Acak</button></div>';
     }
     return '<div class="acct"><div><span class="name">'+esc(a.label)+'</span>'
-      +'<span class="badge role">'+esc(a.role)+'</span>'
-      +'<span class="badge '+(a.status==='Sudah Login'?'login-yes':'login-no')+'">'+esc(a.status)+'</span></div>'
+      +'<span class="status role">'+esc(a.role)+'</span>'
+      +'<span class="status '+(a.status==='Sudah Login'?'yes':'no')+'">'+esc(a.status)+'</span></div>'
       +'<div class="meta">'+(a.email?'Email: '+esc(a.email)+'<br>':'')+'Status login: '
       +'<select class="inline" onchange="setLoginStatus(\''+a.id+'\',this.value)">'
       +'<option '+(a.status==='Belum Login'?'selected':'')+'>Belum Login</option>'
       +'<option '+(a.status==='Sudah Login'?'selected':'')+'>Sudah Login</option></select></div>'
       +proxyHtml
-      +'<div class="btnrow"><button class="ghost" onclick="window.open(\'https://muse.ai\',\'_blank\')">Buka Muse →</button>'
+      +'<div class="btnrow"><button class="ghost" onclick="window.open(\'https://muse.ai\',\'_blank\')">Buka Muse</button>'
       +'<button class="red" onclick="deleteAccount(\''+a.id+'\')">Hapus Akun</button></div></div>';
   }).join('');
 }
@@ -510,12 +630,12 @@ function renderPool(){
     ? pool.length+' proxy di pool — '+used+' terpakai, '+(pool.length-used)+' bebas.'
     : 'Pool proxy masih kosong. Import file .txt di atas.';
   var wrap=document.getElementById('poolList');
-  if(!pool.length){wrap.innerHTML='<p class="small">Belum ada proxy. Import dulu supaya akun bisa dapat proxy acak.</p>';return}
+  if(!pool.length){wrap.innerHTML='<div class="empty">Belum ada proxy. Import dulu supaya akun bisa dapat proxy acak.</div>';return}
   wrap.innerHTML=pool.map(function(e,i){
     var acc=accountForProxy(e.id);
     return '<div class="poolrow">#'+(i+1)+' '+esc(proxyMasked(e))
-      +' • '+(acc?'<span class="badge used">Dipakai: '+esc(acc.label)+'</span>':'<span class="badge free">Belum dipakai</span>')
-      +(acc?'':' <button class="ghost" style="padding:4px 8px;font-size:12px;float:right" onclick="deleteProxy(\''+e.id+'\')">Hapus</button>')
+      +' &nbsp;'+(acc?'<span class="status used">Dipakai: '+esc(acc.label)+'</span>':'<span class="status free">Belum dipakai</span>')
+      +(acc?'':' <button class="textbtn" style="float:right" onclick="deleteProxy(\''+e.id+'\')">Hapus</button>')
       +'</div>';
   }).join('');
 }
@@ -529,10 +649,10 @@ function renderTasks(){
       return '<div class="task"><b>'+esc(t.title)+'</b>'
         +'<div class="meta">Prioritas: '+esc(t.priority)+' • Ke: '+esc(t.assignee?nameById[t.assignee]||'(akun dihapus)':'—')+'</div>'
         +(t.detail?'<div class="meta">'+esc(t.detail)+'</div>':'')
-        +'<label class="small">Status</label><select onchange="moveTask(\''+t.id+'\',this.value)">'
+        +'<label class="lbl">Status</label><select onchange="moveTask(\''+t.id+'\',this.value)">'
         +STATUSES.map(function(s){return '<option '+(s===t.status?'selected':'')+'>'+s+'</option>'}).join('')
         +'</select>'
-        +'<label class="small">Hasil / serah-terima</label><textarea id="res-'+t.id+'" rows="2" placeholder="Tulis hasil kerja / link / catatan serah-terima...">'+esc(t.result||'')+'</textarea>'
+        +'<label class="lbl">Hasil / serah-terima</label><textarea id="res-'+t.id+'" rows="2" placeholder="Tulis hasil kerja / link / catatan serah-terima...">'+esc(t.result||'')+'</textarea>'
         +'<div class="btnrow"><button class="green" onclick="saveTaskResult(\''+t.id+'\')">Simpan Hasil</button>'
         +'<button class="red" onclick="deleteTask(\''+t.id+'\')">Hapus</button></div></div>';
     }).join('')||'<p class="small">Tidak ada tugas.</p>';
@@ -551,7 +671,7 @@ function renderNotes(){
   sel.innerHTML='<option value="">— Tanpa penulis —</option>'+accs.map(function(a){return '<option value="'+a.id+'">'+esc(a.label)+'</option>'}).join('');
   if(cur)sel.value=cur;
   var wrap=document.getElementById('noteList');
-  if(!notes.length){wrap.innerHTML='<div class="card">Belum ada catatan.</div>';return}
+  if(!notes.length){wrap.innerHTML='<div class="empty">Belum ada catatan.</div>';return}
   wrap.innerHTML=notes.map(function(n){
     return '<div class="noteitem"><div>'+esc(n.text)+'</div>'
       +'<div class="meta">'+(n.author?'Oleh: '+esc(nameById[n.author]||'—')+' • ':'')+esc(new Date(n.createdAt).toLocaleString('id-ID'))+'</div>'
@@ -567,7 +687,7 @@ function renderActivity(){
   }).join('');
 }
 function renderAll(){
-  renderCounts();renderAccounts();renderPool();renderTasks();renderNotes();renderActivity();
+  renderCounts();renderAccounts();renderPool();renderTasks();renderChat();renderNotes();renderActivity();
 }
 renderAll();
 </script>
