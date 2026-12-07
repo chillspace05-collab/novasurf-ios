@@ -109,6 +109,31 @@ button{padding:10px 14px;border-radius:3px;border:1px solid transparent;font-wei
 .chat-form select{width:auto;min-width:150px;flex:0 0 auto;margin:0}
 .chat-form input{flex:1;min-width:200px;margin:0}
 .chat-form button{flex:0 0 auto}
+/* Chat percakapan 2 arah: pesan sendiri kanan, pesan akun lain kiri */
+.chatlist{padding:12px 12px 6px}
+.date-sep{text-align:center;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:14px 0 8px}
+.date-sep:first-child{margin-top:2px}
+.msg-row{display:flex;margin:0 0 10px}
+.msg-row.own{justify-content:flex-end}
+.msg-row.other{justify-content:flex-start;gap:8px}
+.msg-avatar{flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-top:2px}
+.msg-bubble{max-width:78%;border-radius:6px;padding:10px 12px}
+.msg-row.other .msg-bubble{background:var(--panel);border:1px solid var(--line)}
+.msg-row.own .msg-bubble{background:rgba(185,144,79,.16);border:1px solid rgba(185,144,79,.45)}
+.msg-row.own .msg-head time{margin-left:8px}
+.msg-row.own .msg-text{color:var(--paper)}
+/* Banner kembali ke dashboard */
+.return-banner{border:1px solid var(--line);border-left:2px solid var(--accent);background:var(--panel);border-radius:3px;padding:12px 14px;margin:0 0 16px;font-size:13.5px;line-height:1.6}
+.return-banner .btnrow{margin-top:10px}
+.dash-link{background:none;border:0;color:var(--accent);font-size:13px;font-weight:650;cursor:pointer;padding:0;margin:0 0 10px;text-decoration:none}
+/* Panduan login akun ke-2 */
+.guide-step{border-top:1px solid var(--line2);padding:10px 0;font-size:13.5px;line-height:1.65}
+.guide-step:first-of-type{border-top:0}
+.guide-step b{display:block;font-size:13.5px;margin-bottom:4px}
+.guide-step ol{margin:4px 0 0;padding-left:18px}
+.openmode-hint{font-size:12.5px;color:var(--muted);line-height:1.65;margin-top:8px}
+.openmode-hint ol{margin:4px 0 0;padding-left:18px}
+select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
 /* Log */
 .log{font-size:12.5px;color:var(--muted);line-height:1.7}
 .log div{border-bottom:1px solid var(--line2);padding:5px 0}
@@ -119,6 +144,16 @@ select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
 </head>
 <body>
 <div class="wrap">
+<button class="dash-link" onclick="showTab('accounts');window.scrollTo(0,0)">← Dashboard</button>
+<div class="return-banner" id="returnBanner" style="display:none">
+  <b>Muse sudah terbuka di tab baru.</b><br>
+  Dashboard ini tetap terbuka di tab <b>ini</b> — jangan tutup tab ini. Setelah selesai login di tab Muse, kembali ke tab ini untuk lanjut.
+  <div class="btnrow">
+    <button class="primary" onclick="openDashboardNewTab()">Buka Dashboard di Tab Baru</button>
+    <button class="ghost" onclick="copyDashboardLink()">Salin Link Dashboard</button>
+    <button class="ghost" onclick="dismissReturnBanner()">Tutup</button>
+  </div>
+</div>
 <p class="kicker">NovaSurf — Workspace</p>
 <h1>Dashboard Akun Muse</h1>
 <p class="sub">Satu wadah buat banyak akun Muse yang kerja bareng. Akun masuk satu-persatu, tiap akun dapat 1 proxy acak dari pool — terkunci buat dia saja, tidak pernah dobel.</p>
@@ -170,6 +205,32 @@ select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
       <option value="Umum" selected>Umum</option>
     </select>
     <button class="primary" onclick="addAccount()" style="width:100%">+ Tambah Akun (ambil proxy acak)</button>
+  </div>
+  <div class="panel">
+    <p class="kicker">Panduan</p>
+    <h2>Cara Login Akun ke-2 (dan ke-3…)</h2>
+    <p class="small">Di browser web biasa, 2 tab = 1 login Muse yang sama. Itu batas browser, bukan bug dashboard — dashboard tidak bisa memisahkan cookie muse.ai. Pakai salah satu cara ini supaya tiap akun bisa login sendiri:</p>
+    <div class="guide-step"><b>1. Safari Profiles (iPhone)</b>
+      <ol>
+        <li>Buka <b>Settings → Safari → Profiles</b>.</li>
+        <li>Buat 1 profil baru per akun Muse, beri nama sama dengan label akun di dashboard.</li>
+        <li>Di tiap profil, buka muse.ai dan login akun yang berbeda. Jangan buka 2 akun dalam 1 profil yang sama.</li>
+      </ol>
+    </div>
+    <div class="guide-step"><b>2. Browser berbeda</b>
+      <ol>
+        <li>Akun 1 dibuka di Safari.</li>
+        <li>Akun 2 dibuka di Chrome.</li>
+        <li>Akun 3 dibuka di Firefox / Edge. Tiap browser punya cookie sendiri, jadi login tidak tercampur.</li>
+      </ol>
+    </div>
+    <div class="guide-step"><b>3. Aplikasi iOS NovaSurf (paling benar)</b>
+      <ol>
+        <li>Buka aplikasi iOS NovaSurf.</li>
+        <li>Ketuk profil akun ini — cookie terpisah dan proxy jalan per akun.</li>
+        <li>Login muse.ai di dalam aplikasi, bukan lewat Safari.</li>
+      </ol>
+    </div>
   </div>
   <div id="accountList"></div>
 </section>
@@ -237,7 +298,7 @@ select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
   <div class="panel">
     <p class="kicker">Ruang tim</p>
     <h2>Chat Workspace</h2>
-    <p class="small">Obrolan antar akun di workspace ini. Pilih siapa yang mengirim, tulis pesan, kirim. Pesan tersimpan di browser ini saja (localStorage) dan tidak tersinkron ke perangkat lain — chat bersama yang tersimpan di server ada di artefak Muse Workspace.</p>
+    <p class="small">Obrolan antar akun di workspace ini. Pilih siapa yang mengirim — <b>Kamu</b> tampil di kanan, akun lain tampil di kiri dengan avatar dan perannya — tulis pesan, kirim. Pesan tersimpan di browser ini saja (localStorage) dan tidak tersinkron ke perangkat lain — chat bersama yang tersimpan di server ada di artefak Muse Workspace.</p>
     <div class="chatlist" id="chatList"></div>
     <div class="chat-form">
       <select id="chatAuthor" aria-label="Pengirim pesan"></select>
@@ -442,6 +503,38 @@ function fallbackCopy(text){
   document.body.removeChild(ta);
 }
 
+/* ---------- Buka Muse + kembali ke dashboard ---------- */
+function openMuse(id){
+  var b=document.getElementById('returnBanner');
+  if(b)b.style.display='block';
+  window.open('https://muse.ai','_blank');
+  if(b)b.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function dismissReturnBanner(){var b=document.getElementById('returnBanner');if(b)b.style.display='none'}
+function openDashboardNewTab(){window.open(location.href,'_blank')}
+function copyDashboardLink(){
+  var text=location.href;
+  function done(){alert('Link dashboard disalin:\n'+text)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done()})}else{fallbackCopy(text);done()}
+}
+
+/* ---------- Cara buka per akun ---------- */
+var OPEN_MODE_STEPS={
+  safari:['Buka Settings → Safari → Profiles.','Buat 1 profil baru untuk akun ini.','Di profil itu, buka muse.ai dan login akun ini.'],
+  browser:['Akun ini dibuka di browser yang berbeda dari akun lain (mis. akun 1 Safari, akun 2 Chrome).','Tiap browser punya cookie sendiri, jadi login tidak tercampur.'],
+  ios:['Buka aplikasi iOS NovaSurf.','Ketuk profil akun ini — cookie terpisah, proxy jalan per akun.','Login muse.ai di dalam aplikasi, bukan lewat Safari.']
+};
+function openModeHintHtml(mode){
+  var steps=OPEN_MODE_STEPS[mode]||OPEN_MODE_STEPS.safari;
+  return '<ol>'+steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol>';
+}
+function setOpenMode(id,mode){
+  var accs=getAccounts();
+  accs.forEach(function(x){if(x.id===id)x.openMode=mode});
+  save(K_ACC,accs);
+  renderAccounts();
+}
+
 /* ---------- Tasks ---------- */
 function addTask(){
   var title=document.getElementById('taskTitle').value.trim();
@@ -489,7 +582,8 @@ function sendChat(){
   if(!text){alert('Tulis dulu pesannya.');return}
   var authorId=document.getElementById('chatAuthor').value||'';
   var authorName='Umum', authorRole='';
-  getAccounts().forEach(function(a){if(a.id===authorId){authorName=a.label;authorRole=a.role}});
+  if(authorId==='me'){authorName='Kamu';authorRole='Kamu'}
+  else getAccounts().forEach(function(a){if(a.id===authorId){authorName=a.label;authorRole=a.role}});
   var msgs=getChat();
   msgs.push({id:uid(),text:text,author:authorId,authorName:authorName,authorRole:authorRole,createdAt:new Date().toISOString()});
   save(K_CHAT,msgs);
@@ -507,17 +601,33 @@ function renderChat(){
   var msgs=getChat(), accs=getAccounts();
   var sel=document.getElementById('chatAuthor');
   var cur=sel.value;
-  sel.innerHTML='<option value="">Umum</option>'+accs.map(function(a){return '<option value="'+a.id+'">'+esc(a.label)+' ('+esc(a.role)+')</option>'}).join('');
-  if(cur)sel.value=cur;
+  sel.innerHTML='<option value="me">Kamu</option><option value="">Umum</option>'+accs.map(function(a){return '<option value="'+a.id+'">'+esc(a.label)+' ('+esc(a.role)+')</option>'}).join('');
+  if(cur!==null&&cur!==undefined)sel.value=cur;
   var wrap=document.getElementById('chatList');
-  if(!msgs.length){wrap.innerHTML='<div class="empty">Belum ada pesan. Mulai obrolan tim di sini — pesan pertama akan muncul paling atas, pesan terbaru di bawah.</div>';return}
-  wrap.innerHTML=msgs.map(function(m){
-    var role=m.authorRole?' • '+esc(m.authorRole):'';
-    var when=esc(new Date(m.createdAt).toLocaleString('id-ID'));
-    return '<div class="msg"><div class="msg-head"><span class="who">'+esc(m.authorName||'Umum')+'</span><span>'+role+'</span><time>'+when+'</time></div>'
-      +'<div class="msg-text">'+esc(m.text)+'</div>'
-      +'<div class="msg-del"><button class="textbtn" onclick="deleteChat(\''+m.id+'\')">Hapus pesan</button></div></div>';
-  }).join('');
+  if(!msgs.length){wrap.innerHTML='<div class="empty">Belum ada pesan. Mulai obrolan tim di sini — pesan dari Kamu tampil di kanan, pesan dari akun lain tampil di kiri.</div>';return}
+  var html='', lastDate='';
+  msgs.forEach(function(m){
+    var d=new Date(m.createdAt);
+    var dateKey=d.toDateString();
+    if(dateKey!==lastDate){
+      lastDate=dateKey;
+      html+='<div class="date-sep">'+esc(d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</div>';
+    }
+    var own=m.author==='me'||m.authorName==='Kamu';
+    var when=esc(d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}));
+    var role=m.authorRole&&m.authorRole!=='Kamu'?' • '+esc(m.authorRole):'';
+    var initial=esc((m.authorName||'U').charAt(0).toUpperCase());
+    if(own){
+      html+='<div class="msg-row own"><div class="msg-bubble"><div class="msg-head"><span class="who">Kamu</span><time>'+when+'</time></div>'
+        +'<div class="msg-text">'+esc(m.text)+'</div>'
+        +'<div class="msg-del"><button class="textbtn" onclick="deleteChat(\''+m.id+'\')">Hapus pesan</button></div></div></div>';
+    }else{
+      html+='<div class="msg-row other"><div class="msg-avatar">'+initial+'</div><div class="msg-bubble"><div class="msg-head"><span class="who">'+esc(m.authorName||'Umum')+'</span><span>'+role+'</span><time>'+when+'</time></div>'
+        +'<div class="msg-text">'+esc(m.text)+'</div>'
+        +'<div class="msg-del"><button class="textbtn" onclick="deleteChat(\''+m.id+'\')">Hapus pesan</button></div></div></div>';
+    }
+  });
+  wrap.innerHTML=html;
 }
 
 /* ---------- Notes ---------- */
@@ -619,8 +729,15 @@ function renderAccounts(){
       +'<option '+(a.status==='Belum Login'?'selected':'')+'>Belum Login</option>'
       +'<option '+(a.status==='Sudah Login'?'selected':'')+'>Sudah Login</option></select></div>'
       +proxyHtml
-      +'<div class="btnrow"><button class="ghost" onclick="window.open(\'https://muse.ai\',\'_blank\')">Buka Muse</button>'
-      +'<button class="red" onclick="deleteAccount(\''+a.id+'\')">Hapus Akun</button></div></div>';
+      +'<div class="btnrow"><button class="ghost" onclick="openMuse(\''+a.id+'\')">Buka Muse</button>'
+      +'<button class="red" onclick="deleteAccount(\''+a.id+'\')">Hapus Akun</button></div>'
+      +'<p class="small" style="margin-top:8px">Muse terbuka di tab baru. Dashboard tetap di tab ini.</p>'
+      +'<label class="lbl">Cara buka akun ini</label>'
+      +'<select class="inline" onchange="setOpenMode(\''+a.id+'\',this.value)">'
+      +'<option value="safari" '+((a.openMode||'safari')==='safari'?'selected':'')+'>Profil Safari (iPhone)</option>'
+      +'<option value="browser" '+((a.openMode||'safari')==='browser'?'selected':'')+'>Browser lain</option>'
+      +'<option value="ios" '+((a.openMode||'safari')==='ios'?'selected':'')+'>Aplikasi iOS NovaSurf</option></select>'
+      +'<div class="openmode-hint">'+openModeHintHtml(a.openMode||'safari')+'</div></div>';
   }).join('');
 }
 function renderPool(){
