@@ -6,101 +6,106 @@
 <title>NovaSurf Workspace — Dashboard Akun Muse</title>
 <style>
 :root{
-  --ink:#0d0d0c;
-  --panel:#131312;
-  --panel2:#0a0a09;
-  --paper:#e9e4d8;
-  --muted:#9c968a;
-  --faint:#6f6a60;
-  --line:#262622;
-  --line2:#1d1d1b;
-  --accent:#b9904f;
-  --accent-ink:#181204;
-  --ok:#84a58c;
-  --warn:#c99a55;
-  --bad:#c08372;
+  --ink:#010503;
+  --bg:#010503;
+  --panel:rgba(10,26,17,0.55);
+  --panel2:rgba(5,14,9,0.62);
+  --paper:#e6ffee;
+  --muted:#8fb8a2;
+  --faint:#5c7a6a;
+  --line:rgba(0,255,156,0.20);
+  --line2:rgba(0,255,156,0.10);
+  --accent:#00ff9c;
+  --cyan:#00e5ff;
+  --magenta:#ff2bd6;
+  --accent-ink:#00160c;
+  --ok:#39ff88;
+  --warn:#ff2bd6;
+  --bad:#ff3b6b;
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --glass-blur:blur(18px) saturate(170%);
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--ink);color:var(--paper);padding:24px 16px 64px;line-height:1.5}
-.wrap{max-width:880px;margin:0 auto}
-.kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 8px;font-weight:650}
-h1{font-size:27px;line-height:1.15;margin:0 0 8px;font-weight:650;letter-spacing:-.01em}
-h2{font-size:17px;margin:0 0 6px;font-weight:650}
-h3{font-size:15px;margin:0 0 6px;font-weight:650}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--paper);padding:24px 16px 64px;line-height:1.5;min-height:100vh}
+#matrixRain{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.5}
+.wrap{max-width:880px;margin:0 auto;position:relative;z-index:1}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 8px;font-weight:650;text-shadow:0 0 10px rgba(0,255,156,.65)}
+h1{font-family:var(--mono);font-size:27px;line-height:1.15;margin:0 0 8px;font-weight:650;letter-spacing:-.01em;text-shadow:0 0 20px rgba(0,255,156,.45)}
+h2{font-family:var(--mono);font-size:17px;margin:0 0 6px;font-weight:650}
+h3{font-family:var(--mono);font-size:15px;margin:0 0 6px;font-weight:650}
 .sub{color:var(--muted);font-size:14px;line-height:1.6;max-width:62ch;margin:0}
 .rule{border:0;border-top:1px solid var(--line);margin:20px 0}
 .section{border-top:1px solid var(--line);padding-top:18px;margin-top:26px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 16px}
-.lbl{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:12px 0 0;font-weight:600}
+.panel{background:linear-gradient(135deg,rgba(0,255,156,.08),rgba(0,229,255,.04)),var(--panel);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--line);border-radius:26px;padding:18px;margin:0 0 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 36px rgba(0,0,0,.5),0 0 28px rgba(0,255,156,.07)}
+.lbl{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:12px 0 0;font-weight:600}
 .small{font-size:12.5px;color:var(--muted);line-height:1.6}
-.small code{font-family:var(--mono);font-size:12px;color:var(--paper)}
-/* Hitungan atas: strip dengan pemisah hairline, angka monospace */
-.counts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 18px}
+.small code{font-family:var(--mono);font-size:12px;color:var(--accent)}
+/* Hitungan atas: strip kaca dengan pemisah hairline, angka monospace neon */
+.counts{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:26px;margin:0 0 18px;overflow:hidden;background:linear-gradient(135deg,rgba(0,255,156,.07),rgba(0,229,255,.03)),var(--panel);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 36px rgba(0,0,0,.5)}
 @media(min-width:640px){.counts{grid-template-columns:repeat(4,1fr)}}
 .count{padding:14px 16px}
 .count+.count{border-left:1px solid var(--line2)}
 @media(max-width:639px){.count:nth-child(odd){border-left:0}.count:nth-child(n+3){border-top:1px solid var(--line2)}}
-.count b{display:block;font-family:var(--mono);font-size:26px;font-weight:600;line-height:1.1}
-.count span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.count b{display:block;font-family:var(--mono);font-size:26px;font-weight:600;line-height:1.1;color:var(--accent);text-shadow:0 0 14px rgba(0,255,156,.65)}
+.count span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 /* Tab: grid 2 kolom di HP (tab terakhir membentang), baris pill di desktop */
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 22px}
-.tab{padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:600;cursor:pointer;font-size:13px;text-align:center}
-.tab.active{color:var(--accent);border-color:var(--accent)}
+.tab{padding:10px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(5,14,9,.55);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);color:var(--muted);font-weight:600;cursor:pointer;font-size:13px;text-align:center;font-family:var(--mono)}
+.tab.active{color:var(--accent-ink);background:var(--accent);border-color:var(--accent);box-shadow:0 0 18px rgba(0,255,156,.55),0 0 4px rgba(0,255,156,.8);text-shadow:none}
 .tab:last-child{grid-column:span 2}
 @media(min-width:640px){.tabs{display:flex;flex-wrap:wrap;gap:8px}.tab:last-child{grid-column:auto}}
 .tabpane{display:none}
 .tabpane.active{display:block}
-input,select,textarea{width:100%;padding:10px 11px;border-radius:3px;border:1px solid #2c2c28;background:var(--ink);color:var(--paper);margin:6px 0;font-family:inherit;font-size:14px}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
-button{padding:10px 14px;border-radius:3px;border:1px solid transparent;font-weight:650;cursor:pointer;font-size:13.5px}
-.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.ghost{background:transparent;color:var(--paper);border-color:#33332e}
-.green{background:transparent;color:var(--ok);border-color:#33473a}
-.amber{background:transparent;color:var(--warn);border-color:#4a3a22}
-.red{background:transparent;color:var(--bad);border-color:#4a2e28}
+input,select,textarea{width:100%;padding:10px 11px;border-radius:14px;border:1px solid rgba(0,255,156,.3);background:rgba(1,8,4,.72);color:var(--paper);margin:6px 0;font-family:inherit;font-size:14px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 14px rgba(0,229,255,.55)}
+button{padding:10px 14px;border-radius:999px;border:1px solid transparent;font-weight:650;cursor:pointer;font-size:13.5px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 0 18px rgba(0,255,156,.5)}
+.ghost{background:rgba(5,14,9,.5);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);color:var(--paper);border-color:rgba(0,255,156,.3)}
+.green{background:transparent;color:var(--ok);border-color:rgba(57,255,136,.45);box-shadow:0 0 10px rgba(57,255,136,.25)}
+.amber{background:transparent;color:var(--warn);border-color:rgba(255,43,214,.5);box-shadow:0 0 10px rgba(255,43,214,.3)}
+.red{background:transparent;color:var(--bad);border-color:rgba(255,59,107,.45)}
 .textbtn{background:none;border:0;color:var(--faint);font-size:12px;padding:0;cursor:pointer;text-decoration:underline;font-weight:500}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>*{flex:1;min-width:120px}
-.warn{border:1px solid var(--line);border-left:2px solid var(--warn);background:transparent;color:var(--paper);padding:10px 12px;border-radius:3px;font-size:13px;line-height:1.6;margin:10px 0}
-.okmsg{border:1px solid var(--line);border-left:2px solid var(--ok);background:transparent;color:var(--paper);padding:10px 12px;border-radius:3px;font-size:13px;line-height:1.6;margin:10px 0}
-.note{border-left:2px solid var(--accent);background:var(--panel);padding:12px 14px;border-radius:0 4px 4px 0;font-size:13px;line-height:1.65;color:var(--paper)}
+.warn{border:1px solid rgba(255,43,214,.4);border-left:2px solid var(--warn);background:rgba(255,43,214,.08);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);color:var(--paper);padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.6;margin:10px 0;box-shadow:0 0 16px rgba(255,43,214,.15)}
+.okmsg{border:1px solid var(--line);border-left:2px solid var(--ok);background:rgba(0,255,156,.07);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);color:var(--paper);padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.6;margin:10px 0}
+.note{border-left:2px solid var(--accent);background:linear-gradient(135deg,rgba(0,255,156,.08),rgba(0,229,255,.03)),var(--panel);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);padding:12px 14px;border-radius:0 20px 20px 0;font-size:13px;line-height:1.65;color:var(--paper)}
 .empty{border-top:1px solid var(--line);padding:14px 0;color:var(--muted);font-size:13.5px;line-height:1.6}
 /* Akun: baris dengan pemisah hairline, bukan kartu seragam */
 .acct{border-top:1px solid var(--line);padding:16px 0}
 .acct:first-child{border-top:0}
-.acct .name{font-size:16px;font-weight:650}
-.status{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-left:10px}
-.status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.acct .name{font-family:var(--mono);font-size:16px;font-weight:650;color:var(--paper);text-shadow:0 0 12px rgba(0,255,156,.35)}
+.status{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-left:10px}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;box-shadow:0 0 8px currentColor}
 .status.role{color:var(--accent)}
 .status.no{color:var(--warn)}
 .status.yes{color:var(--ok)}
 .status.used{color:var(--ok)}
 .status.free{color:var(--muted)}
 .meta{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.65;word-break:break-all}
-.proxyline{font-family:var(--mono);font-size:12.5px;background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:10px;margin:10px 0;white-space:pre-wrap;word-break:break-all;line-height:1.6}
+.proxyline{font-family:var(--mono);font-size:12.5px;color:var(--accent);text-shadow:0 0 10px rgba(0,255,156,.4);background:rgba(1,8,4,.7);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0;white-space:pre-wrap;word-break:break-all;line-height:1.6}
 .btnrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.btnrow button{padding:8px 10px;font-size:12.5px}
+.btnrow button{padding:8px 12px;font-size:12.5px}
 /* Pool: daftar mono dengan pemisah hairline */
-.poolrow{font-family:var(--mono);font-size:12.5px;padding:10px 0;border-top:1px solid var(--line2);line-height:1.7;word-break:break-all}
+.poolrow{font-family:var(--mono);font-size:12.5px;padding:10px 0;border-top:1px solid var(--line2);line-height:1.7;word-break:break-all;color:var(--paper)}
 .poolrow:first-child{border-top:0}
 /* Tugas: kolom dengan label small-caps */
 .board{display:grid;grid-template-columns:1fr;gap:18px}
 @media(min-width:640px){.board{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:1000px){.board{grid-template-columns:repeat(4,1fr)}}
 .col{border-top:1px solid var(--line);padding-top:10px;min-height:110px}
-.col h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:650}
-.task{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px;margin:10px 0}
-.task b{font-size:14px}
+.col h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:650;text-shadow:0 0 10px rgba(0,255,156,.5)}
+.task{background:linear-gradient(135deg,rgba(0,255,156,.07),rgba(0,229,255,.03)),var(--panel);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--line);border-radius:22px;padding:12px;margin:10px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 28px rgba(0,0,0,.45)}
+.task b{font-family:var(--mono);font-size:14px}
 .task .meta{font-size:12px}
 /* Catatan: baris hairline */
 .noteitem{border-top:1px solid var(--line);padding:12px 0;font-size:14px;line-height:1.6}
 .noteitem:first-child{border-top:0}
 /* Chat */
-.chatlist{border:1px solid var(--line);border-radius:4px;background:var(--panel2);max-height:420px;overflow-y:auto}
+.chatlist{border:1px solid var(--line);border-radius:24px;background:var(--panel2);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);max-height:420px;overflow-y:auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 36px rgba(0,0,0,.5)}
 .msg{padding:12px 14px;border-bottom:1px solid var(--line2)}
 .msg:last-child{border-bottom:0}
-.msg-head{display:flex;gap:8px;align-items:baseline;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.msg-head{display:flex;gap:8px;align-items:baseline;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .msg-head .who{color:var(--paper);font-weight:650;letter-spacing:.05em}
 .msg-head time{font-family:var(--mono);font-size:11px;letter-spacing:0;text-transform:none;color:var(--faint);margin-left:auto;flex:none}
 .msg-text{margin-top:5px;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
@@ -111,25 +116,25 @@ button{padding:10px 14px;border-radius:3px;border:1px solid transparent;font-wei
 .chat-form button{flex:0 0 auto}
 /* Chat percakapan 2 arah: pesan sendiri kanan, pesan akun lain kiri */
 .chatlist{padding:12px 12px 6px}
-.date-sep{text-align:center;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:14px 0 8px}
+.date-sep{text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:14px 0 8px}
 .date-sep:first-child{margin-top:2px}
 .msg-row{display:flex;margin:0 0 10px}
 .msg-row.own{justify-content:flex-end}
 .msg-row.other{justify-content:flex-start;gap:8px}
-.msg-avatar{flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-top:2px}
-.msg-bubble{max-width:78%;border-radius:6px;padding:10px 12px}
-.msg-row.other .msg-bubble{background:var(--panel);border:1px solid var(--line)}
-.msg-row.own .msg-bubble{background:rgba(185,144,79,.16);border:1px solid rgba(185,144,79,.45)}
+.msg-avatar{flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:1px solid var(--accent);background:rgba(0,255,156,.12);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-top:2px;box-shadow:0 0 10px rgba(0,255,156,.35)}
+.msg-bubble{max-width:78%;border-radius:20px;padding:10px 12px}
+.msg-row.other .msg-bubble{background:var(--panel);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg-row.own .msg-bubble{background:rgba(0,255,156,.18);border:1px solid rgba(0,255,156,.55);border-bottom-right-radius:6px;box-shadow:0 0 16px rgba(0,255,156,.25)}
 .msg-row.own .msg-head time{margin-left:8px}
 .msg-row.own .msg-text{color:var(--paper)}
 /* Banner kembali ke dashboard */
-.return-banner{border:1px solid var(--line);border-left:2px solid var(--accent);background:var(--panel);border-radius:3px;padding:12px 14px;margin:0 0 16px;font-size:13.5px;line-height:1.6}
+.return-banner{border:1px solid rgba(0,229,255,.45);border-left:2px solid var(--cyan);background:rgba(0,229,255,.08);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border-radius:18px;padding:12px 14px;margin:0 0 16px;font-size:13.5px;line-height:1.6;box-shadow:0 0 20px rgba(0,229,255,.18)}
 .return-banner .btnrow{margin-top:10px}
-.dash-link{background:none;border:0;color:var(--accent);font-size:13px;font-weight:650;cursor:pointer;padding:0;margin:0 0 10px;text-decoration:none}
+.dash-link{background:none;border:0;color:var(--accent);font-family:var(--mono);font-size:13px;font-weight:650;cursor:pointer;padding:0;margin:0 0 10px;text-decoration:none;text-shadow:0 0 10px rgba(0,255,156,.55)}
 /* Panduan login akun ke-2 */
 .guide-step{border-top:1px solid var(--line2);padding:10px 0;font-size:13.5px;line-height:1.65}
 .guide-step:first-of-type{border-top:0}
-.guide-step b{display:block;font-size:13.5px;margin-bottom:4px}
+.guide-step b{display:block;font-family:var(--mono);font-size:13.5px;margin-bottom:4px;color:var(--accent)}
 .guide-step ol{margin:4px 0 0;padding-left:18px}
 .openmode-hint{font-size:12.5px;color:var(--muted);line-height:1.65;margin-top:8px}
 .openmode-hint ol{margin:4px 0 0;padding-left:18px}
@@ -138,11 +143,17 @@ select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
 .log{font-size:12.5px;color:var(--muted);line-height:1.7}
 .log div{border-bottom:1px solid var(--line2);padding:5px 0}
 .log div:last-child{border-bottom:0}
-.ip{font-family:var(--mono);font-size:12.5px;background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:10px;white-space:pre-wrap;word-break:break-all}
+.ip{font-family:var(--mono);font-size:12.5px;color:var(--accent);background:rgba(1,8,4,.7);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--line);border-radius:14px;padding:10px;white-space:pre-wrap;word-break:break-all}
 select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
+/* Mode efek diredupkan: hujan mati, glow dan blur dikecilkan */
+body.fx-reduced #matrixRain{display:none}
+body.fx-reduced .panel,body.fx-reduced .task,body.fx-reduced .chatlist,body.fx-reduced .counts,body.fx-reduced .ghost,body.fx-reduced .note,body.fx-reduced .proxyline,body.fx-reduced .ip,body.fx-reduced .return-banner{backdrop-filter:blur(6px) saturate(120%);-webkit-backdrop-filter:blur(6px) saturate(120%)}
+body.fx-reduced h1,body.fx-reduced .kicker,body.fx-reduced .count b,body.fx-reduced .acct .name,body.fx-reduced .proxyline,body.fx-reduced .dash-link,body.fx-reduced .col h3{text-shadow:none}
+body.fx-reduced .tab.active,body.fx-reduced .primary,body.fx-reduced .green,body.fx-reduced .amber,body.fx-reduced .status::before,body.fx-reduced .msg-avatar,body.fx-reduced .msg-row.own .msg-bubble,body.fx-reduced .return-banner,body.fx-reduced .warn{box-shadow:none}
 </style>
 </head>
 <body>
+<canvas id="matrixRain" aria-hidden="true"></canvas>
 <div class="wrap">
 <button class="dash-link" onclick="showTab('accounts');window.scrollTo(0,0)">← Dashboard</button>
 <div class="return-banner" id="returnBanner" style="display:none">
@@ -154,7 +165,7 @@ select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
     <button class="ghost" onclick="dismissReturnBanner()">Tutup</button>
   </div>
 </div>
-<p class="kicker">NovaSurf — Workspace</p>
+<p class="kicker">&gt; ./novasurf_workspace</p>
 <h1>Dashboard Akun Muse</h1>
 <p class="sub">Satu wadah buat banyak akun Muse yang kerja bareng. Akun masuk satu-persatu, tiap akun dapat 1 proxy acak dari pool — terkunci buat dia saja, tidak pernah dobel.</p>
 
@@ -171,6 +182,7 @@ select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
   <button class="ghost" onclick="checkIP()">Cek IP</button>
   <button class="ghost" onclick="exportJSON()">Export JSON</button>
   <button class="ghost" onclick="document.getElementById('importFile').click()">Import JSON</button>
+  <button class="ghost" id="fxToggle" onclick="toggleFx()">Redupkan efek</button>
 </div>
 <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(event)">
 <div id="ipOut" class="ip" style="margin-top:10px;display:none"></div>
@@ -187,7 +199,7 @@ select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
 <!-- ============ AKUN ============ -->
 <section id="pane-accounts" class="tabpane active">
   <div class="panel">
-    <p class="kicker">Akun</p>
+    <p class="kicker">&gt; ./akun</p>
     <h2>Tambah Akun Muse — satu per satu</h2>
     <p class="small">Tiap akun yang ditambah langsung mengambil <b>1 proxy acak</b> dari pool yang belum terpakai. Proxy itu terkunci buat akun tersebut sampai dilepas atau akun dihapus.</p>
     <div id="poolWarn" class="warn" style="display:none"><b>Pool proxy kosong</b> — import proxy dulu di tab Pool Proxy sebelum tambah akun. Akun baru tidak dibuat kalau tidak ada proxy bebas.</div>
@@ -238,7 +250,7 @@ select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
 <!-- ============ POOL ============ -->
 <section id="pane-pool" class="tabpane">
   <div class="panel">
-    <p class="kicker">Pool</p>
+    <p class="kicker">&gt; ./pool</p>
     <h2>Pool Proxy (TXT)</h2>
     <p class="small">Import file .txt, 1 proxy per baris. Format yang diterima:<br>
     <code>host:port:user:pass</code><br>
@@ -268,7 +280,7 @@ select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
 <!-- ============ TUGAS ============ -->
 <section id="pane-tasks" class="tabpane">
   <div class="panel">
-    <p class="kicker">Tugas</p>
+    <p class="kicker">&gt; ./tugas</p>
     <h2>Buat Tugas Baru</h2>
     <label class="lbl">Judul tugas</label>
     <input id="taskTitle" placeholder="contoh: Riset 5 ide reel Timun Mas">
@@ -296,7 +308,7 @@ select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
 <!-- ============ CHAT ============ -->
 <section id="pane-chat" class="tabpane">
   <div class="panel">
-    <p class="kicker">Ruang tim</p>
+    <p class="kicker">&gt; ./chat</p>
     <h2>Chat Workspace</h2>
     <p class="small">Obrolan antar akun di workspace ini. Pilih siapa yang mengirim — <b>Kamu</b> tampil di kanan, akun lain tampil di kiri dengan avatar dan perannya — tulis pesan, kirim. Pesan tersimpan di browser ini saja (localStorage) dan tidak tersinkron ke perangkat lain — chat bersama yang tersimpan di server ada di artefak Muse Workspace.</p>
     <div class="chatlist" id="chatList"></div>
@@ -311,7 +323,7 @@ select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
 <!-- ============ CATATAN ============ -->
 <section id="pane-notes" class="tabpane">
   <div class="panel">
-    <p class="kicker">Catatan</p>
+    <p class="kicker">&gt; ./catatan</p>
     <h2>Catatan Bersama</h2>
     <label class="lbl">Catatan</label>
     <textarea id="noteText" rows="3" placeholder="Tulis catatan buat semua akun..."></textarea>
@@ -323,7 +335,7 @@ select.inline{width:auto;margin:0;padding:6px 8px;font-size:13px}
 </section>
 
 <section class="section">
-  <p class="kicker">Jejak</p>
+  <p class="kicker">&gt; ./log</p>
   <h2>Log Aktivitas</h2>
   <div class="log" id="activityLog"></div>
 </section>
@@ -385,7 +397,7 @@ function importPoolLines(text){
   var el=document.getElementById('poolReport');
   el.innerHTML='<div class="'+(added?'okmsg':'warn')+'">'+esc(msg)+'</div>';
   if(added)logActivity('Import proxy: '+added+' proxy baru masuk pool (status bebas).'+(dup?' '+dup+' duplikat dilewati.':'')+(invalid?' '+invalid+' tidak valid.':''));
-  renderAll();
+    renderAll();
 }
 function importPoolText(){var t=document.getElementById('poolText').value;if(!t.trim()){alert('Tempel dulu daftar proxy-nya.');return}importPoolLines(t);document.getElementById('poolText').value=''}
 function importPoolFile(ev){var f=ev.target.files&&ev.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){importPoolLines(r.result)};r.readAsText(f);ev.target.value=''}
@@ -806,6 +818,63 @@ function renderActivity(){
 function renderAll(){
   renderCounts();renderAccounts();renderPool();renderTasks();renderChat();renderNotes();renderActivity();
 }
+/* ---------- Matrix rain + efek ---------- */
+var FX_KEY='nsw_fx';
+function fxEnabled(){
+  try{var v=localStorage.getItem(FX_KEY);if(v==='off')return false;if(v==='on')return true}catch(e){}
+  try{return !window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return true}
+}
+var matrixCtx=null, matrixDrops=[], matrixTimer=null;
+var MATRIX_GLYPHS='アイウエオカキクケコサシスセソタチツテト0123456789ABCDEF<>/$#@01';
+function matrixResize(){
+  var c=document.getElementById('matrixRain');
+  if(!c)return;
+  c.width=window.innerWidth;c.height=window.innerHeight;
+  var cols=Math.ceil(c.width/16);
+  matrixDrops=[];for(var i=0;i<cols;i++)matrixDrops.push(Math.floor(Math.random()*(c.height/16)));
+}
+function matrixDraw(){
+  var c=document.getElementById('matrixRain');if(!c||!matrixCtx)return;
+  var ctx=matrixCtx;
+  ctx.fillStyle='rgba(1,5,3,0.14)';ctx.fillRect(0,0,c.width,c.height);
+  ctx.font='15px ui-monospace,Menlo,Consolas,monospace';
+  for(var i=0;i<matrixDrops.length;i++){
+    var ch=MATRIX_GLYPHS.charAt(Math.floor(Math.random()*MATRIX_GLYPHS.length));
+    ctx.fillStyle=Math.random()<0.06?'#a7ffcb':'rgba(0,255,136,0.55)';
+    ctx.fillText(ch,i*16,matrixDrops[i]*16);
+    if(matrixDrops[i]*16>c.height&&Math.random()>0.985)matrixDrops[i]=0;else matrixDrops[i]++;
+  }
+}
+function matrixStart(){if(matrixTimer)return;matrixTimer=setInterval(matrixDraw,66)}
+function matrixStop(){if(matrixTimer){clearInterval(matrixTimer);matrixTimer=null}}
+function syncFxButton(){
+  var b=document.getElementById('fxToggle');
+  if(b)b.textContent=fxEnabled()?'Redupkan efek':'Nyalakan efek';
+}
+function setFx(on){
+  try{localStorage.setItem(FX_KEY,on?'on':'off')}catch(e){}
+  document.body.classList.toggle('fx-reduced',!on);
+  var c=document.getElementById('matrixRain');if(c)c.style.display=on?'':'none';
+  if(on)matrixStart();else matrixStop();
+  syncFxButton();
+}
+function toggleFx(){setFx(!fxEnabled())}
+function matrixInit(){
+  var c=document.getElementById('matrixRain');
+  if(!c||!c.getContext)return;
+  matrixCtx=c.getContext('2d');
+  matrixResize();
+  window.addEventListener('resize',matrixResize);
+  document.addEventListener('visibilitychange',function(){if(document.hidden)matrixStop();else if(fxEnabled())matrixStart()});
+  if(!fxEnabled()){
+    document.body.classList.add('fx-reduced');
+    c.style.display='none';
+  }else{
+    matrixStart();
+  }
+  syncFxButton();
+}
+matrixInit();
 renderAll();
 </script>
 </body>
